@@ -1,0 +1,47 @@
+# AirSCA live demo | 2 minutes 45 seconds
+# Scenario: A developer checks a Python web app's dependencies before release.
+# This file is the scan input. AirSCA ignores the comments below.
+
+django==2.2.0
+flask==2.0.1
+jinja2==2.11.2
+pyyaml==5.3.1
+requests==2.19.0
+werkzeug==0.15.4
+
+# BEFORE PRESENTING
+# Sign in and scan this file once. Open Findings and filter to CRITICAL.
+# Pick one finding and note its package, version, advisory ID, and fixed
+# version if listed. Keep that saved scan open in a second browser tab.
+# Confirm Export report > Preview works for the saved scan.
+
+# 0:00-0:20 | Set the scene. Start on Scan.
+# "I maintain a Python web app on a restricted network. Before release,
+# I want to know which dependency needs attention first. AirSCA checks
+# the versions in my requirements file against a local advisory catalog."
+
+# 0:20-0:55 | Choose this file and click Analyze.
+# "These are the package versions my project declares. AirSCA checks them
+# locally and groups the findings by severity."
+# Point to the result counts on screen. If the scan is still running after
+# 10 seconds, switch to the backup tab and say, "Here's my rehearsal scan
+# of the same file."
+
+# 0:55-1:55 | Open Findings and filter to CRITICAL.
+# Show the package, version, and advisory ID you picked in rehearsal.
+# "I'd start with this critical finding. The advisory affects the version
+# we use. I'd upgrade to the fixed version and rescan to verify the change."
+# If the advisory lists no fixed version, say, "I'd check the advisory
+# for remediation guidance before changing the dependency."
+
+# 1:55-2:20 | Click Export report, then Preview.
+# "I can share this report with the teammate who owns the dependency
+# so they have the scan evidence and know what to investigate."
+
+# 2:20-2:45 | Return to Overview.
+# If the catalog warning is visible, point to it.
+# "AirSCA warns me when the local catalog is past its freshness threshold.
+# An administrator can import a newer archive locally so the next scan
+# can include newer advisories."
+# If there is no warning, say, "The Database view shows when the catalog
+# was last imported. An administrator can refresh it with a local archive."

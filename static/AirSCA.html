@@ -1,0 +1,838 @@
+﻿<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AirSCA</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/vendor/fonts.css">
+<script src="/vendor/d3.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#04050a;--s1:#070a0f;--s2:#0c1218;--ln:#19232a;--tx:#e8ecea;--mu:#7f8b85;--g:#3dff5a;--g2:#2bd14a;--g3:#1b8a35;--g4:#0f4d1f;--sans:'Inter',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font:14px/1.55 var(--sans);display:flex;overflow:hidden;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:1px solid var(--g);outline-offset:2px}
+aside{width:228px;border-right:1px solid var(--ln);background:#03050a;padding:20px 12px 14px;display:flex;flex-direction:column;gap:2px;flex-shrink:0;overflow:auto}
+.logo{font:600 19px var(--mono);letter-spacing:.01em;padding:2px 10px 26px;display:flex;align-items:center;gap:10px}.logo i{width:14px;height:14px;background:var(--g)}
+nav button{all:unset;cursor:pointer;display:flex;gap:11px;align-items:center;padding:10px 12px;color:var(--mu);width:100%;box-sizing:border-box;font:500 11.5px var(--mono);letter-spacing:.07em;text-transform:uppercase;transition:color .15s,background .15s}
+nav button:hover{color:var(--tx);background:#0a1016}nav button.on{color:var(--g);background:rgba(61,255,90,.055);box-shadow:inset 2px 0 var(--g)}nav button:focus-visible{outline:1px solid var(--g)}
+.ic{width:15px;height:15px;flex-shrink:0;opacity:.85}
+.side-f{margin-top:auto;border:1px solid var(--ln);padding:12px;font:11px/1.6 var(--mono);color:var(--mu);display:flex;flex-direction:column;gap:8px}
+.side-f select{font:11px var(--mono)}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--g);margin-right:7px;vertical-align:1px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.bar0{height:58px;border-bottom:1px solid var(--ln);display:flex;align-items:center;padding:0 28px;gap:12px;flex-shrink:0;position:relative}
+#q{background:var(--s1);border:1px solid var(--ln);border-radius:2px;padding:9px 14px;width:min(400px,100%);color:var(--tx);font:12px var(--mono)}#q:focus{border-color:var(--g3);outline:0}
+#sr{position:absolute;top:52px;left:28px;width:min(400px,calc(100% - 56px));background:var(--s2);border:1px solid var(--ln);z-index:20;display:none;max-height:320px;overflow:auto}
+#sr button{all:unset;display:flex;gap:10px;padding:9px 14px;cursor:pointer;width:100%;box-sizing:border-box;font-size:13px}#sr button:hover,#sr button:focus-visible{background:#101a15}
+#v{flex:1;overflow:auto;padding:24px 28px 40px}
+.hd{position:relative;border:1px solid var(--ln);background:var(--s1);padding:22px 26px 24px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.hd:before,.hd:after,.mb:before,.mb:after{content:"";position:absolute;width:9px;height:9px;border:1px solid #cdd5d0;pointer-events:none}
+.hd:before,.mb:before{top:-1px;left:-1px;border-right:0;border-bottom:0}.hd:after,.mb:after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+h1{font:500 clamp(18px,2.1vw,23px)/1.2 var(--mono);text-transform:uppercase;letter-spacing:.03em;margin:14px 0 6px}.hd p{color:var(--mu);max-width:560px;font-size:13.5px}.hda{display:flex;gap:8px;flex-wrap:wrap}
+h2{font:500 17px var(--mono)}h3{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px}
+.mu{color:var(--mu)}.mono{font-family:var(--mono)}.mt{margin-top:12px}
+.grid{display:grid;gap:12px}.k4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.c2{grid-template-columns:repeat(auto-fit,minmax(360px,1fr))}
+.card{background:var(--s1);border:1px solid var(--ln);padding:20px;min-width:0}
+.kpi{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(61,255,90,.06),transparent 55%),var(--s1)}
+.kpi:after{content:"";position:absolute;top:0;right:0;width:150px;height:90px;background-image:radial-gradient(rgba(61,255,90,.28) 1px,transparent 1.4px);background-size:10px 10px;-webkit-mask-image:linear-gradient(225deg,#000,transparent 70%);mask-image:linear-gradient(225deg,#000,transparent 70%);pointer-events:none}
+.kn{font:500 34px var(--mono);margin:14px 0 2px;font-variant-numeric:tabular-nums}.kpi .mu{font-size:13px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}
+th{font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--mu);text-align:left;padding:10px 14px;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid #0f171c;white-space:nowrap}tr:last-child td{border:0}tr.r{cursor:pointer}tr.r:hover td{background:#0a1117}
+.b{font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border:1px solid var(--g3);color:var(--g2);display:inline-block}
+.CRITICAL{background:var(--g);color:#031007;border-color:var(--g)}.HIGH{color:var(--g);border-color:var(--g)}.MEDIUM{color:var(--g2)}.LOW{color:var(--g3);border-color:var(--g4)}.UNKNOWN{color:#9aa49f;border:1px dashed #56605b}
+.tag{font:11px var(--mono);background:#0b1116;border:1px solid var(--ln);color:var(--mu);padding:3px 9px;display:inline-block}.tag.g{background:rgba(61,255,90,.07);border-color:#14341c;color:var(--g)}
+.b.RCH{color:var(--g);border-color:var(--g)}.b.NIM{color:var(--mu);border-color:var(--ln)}
+.btn{background:var(--g);color:#031007;border:1px solid var(--g);border-radius:0;padding:9px 16px;font:500 11.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.btn:hover{background:#6bff82}.btn.s{background:none;color:var(--tx);border-color:#3b454c}.btn.s:hover{border-color:var(--g);color:var(--g)}.btn.sm{padding:5px 11px;font-size:10.5px}.btn:disabled{opacity:.35;cursor:not-allowed}
+select,input.f,textarea{background:var(--s2);color:var(--tx);border:1px solid var(--ln);border-radius:0;padding:8px 11px;font:12px var(--mono);max-width:100%}select:focus,input.f:focus,textarea:focus{border-color:var(--g3);outline:0}
+textarea{width:100%;line-height:1.55;resize:vertical}label.l{display:block;font:11px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--mu);margin:14px 0 5px}label.l+input,label.l+select,label.l+textarea{width:100%}
+.fb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center;font-size:13px}
+.bl{display:flex;justify-content:space-between;align-items:center;font-size:13px}.bl b{font:500 13px var(--mono)}.bar{height:3px;background:#101a1f;margin:8px 0 16px}.bar i{display:block;height:100%;background:var(--g)}
+.row{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #0f171c;font-size:13px;align-items:center;justify-content:space-between}.row:last-child{border:0}
+.ban{border:1px solid var(--g3);background:rgba(61,255,90,.05);padding:11px 16px;margin-bottom:12px;font-size:13px}
+.empty{color:var(--mu);padding:30px;text-align:center;font-size:13px}
+.cv{position:relative;height:max(480px,calc(100vh - 330px));border:1px solid var(--ln);background:#03050a;overflow:hidden}.cv svg{width:100%;height:100%}
+.ctl{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-size:11px;pointer-events:none}.ctl>div{background:#05080cd9;border:1px solid var(--ln);padding:7px 11px;backdrop-filter:blur(2px);pointer-events:auto}
+.ctl .lg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.ctl .lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
+.ctl .cvs{display:flex;align-items:center;gap:9px;margin-left:auto}.ctl .cvs input[type=range]{width:120px}
+.ctl .qh{cursor:help;color:var(--mu);border:1px solid var(--ln);border-radius:50%;width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center;font-size:9px}
+.zb{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;gap:6px}.zb button{width:30px;height:30px;background:#05080c;color:var(--tx);border:1px solid var(--ln);cursor:pointer;font-size:15px}.zb button:hover{border-color:var(--g);color:var(--g)}
+input[type=range]{width:100%;accent-color:var(--g)}
+.tabs{display:flex;gap:2px;margin:16px 0;border-bottom:1px solid var(--ln)}.tabs button{background:none;border:0;border-bottom:1px solid transparent;color:var(--mu);padding:9px 13px;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;cursor:pointer;margin-bottom:-1px}.tabs button.on{color:var(--g);border-color:var(--g)}
+.dr{position:fixed;right:0;top:0;bottom:0;width:440px;max-width:100%;background:var(--s1);border-left:1px solid var(--ln);padding:24px;z-index:30;transform:translateX(100%);visibility:hidden;transition:transform .22s ease,visibility .22s;overflow:auto}.dr.on{transform:none;visibility:visible}
+.dr .x{float:right}.dl{display:grid;grid-template-columns:130px 1fr;gap:9px 12px;font-size:13px;margin:10px 0}.dl dt{color:var(--mu)}.dl dd{margin:0;word-break:break-word}
+.sec{font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--mu);margin:20px 0 6px}.dr p{margin:6px 0;color:#c4ccc7}
+code,.code{font:12px var(--mono);color:var(--g);background:var(--s2);border:1px solid var(--ln);padding:2px 6px;word-break:break-all}
+#md{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:40;padding:16px}#md.on{display:flex}
+.mb{position:relative;background:var(--s1);border:1px solid var(--ln);padding:26px;width:540px;max-width:100%;max-height:90vh;overflow:auto}.ma{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}.err{color:#ff8a8a;font-size:12px;margin-top:8px;min-height:1em}
+#ts{position:fixed;bottom:16px;right:16px;display:flex;flex-direction:column;gap:8px;z-index:50}.to{background:var(--s2);border:1px solid var(--g3);padding:10px 15px;font:12px var(--mono)}.to.err{border-color:#a33;color:#ffb3b3}
+@media(max-width:900px){aside{width:56px}aside .t,.side-f,.logo span{display:none}#v{padding:16px}.bar0{padding:0 16px}#sr{left:16px}}
+
+.kl{font:11px var(--mono);background:rgba(61,255,90,.07);border:1px solid #14341c;color:var(--g);padding:3px 9px;display:inline-block}
+.ring{text-align:center;color:var(--tx)}.ring .mu{font:10.5px var(--mono);text-transform:uppercase;letter-spacing:.07em}
+.c3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.tb-r{margin-left:auto;display:flex;gap:8px}
+.bar i{background:var(--g)}.card{background:var(--s1)}.ctl>div{background:#05080cee}
+
+/* ---- additions for the API-driven application (locally bundled fonts, login overlay, upload zone, pagination, graph tooltip, print view) ---- */
+:root{--sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace}
+.NONE{color:#8e9a93;border-color:#243029}
+#lg{position:fixed;inset:0;background:#04050af5;display:none;align-items:center;justify-content:center;z-index:60;padding:16px}#lg.on{display:flex}#lg .mb{width:420px}
+.dz{border:1px dashed #3b454c;background:#060a0e;padding:24px;text-align:center;color:var(--mu);font:11.5px/1.7 var(--mono);cursor:pointer}
+.dz.hot{border-color:var(--g);color:var(--g);background:rgba(61,255,90,.05)}
+.pg{display:flex;gap:8px;align-items:center;margin-top:12px;font:11px var(--mono);color:var(--mu);flex-wrap:wrap}
+.gtt{position:absolute;pointer-events:none;background:#05080cf2;border:1px solid var(--ln);padding:8px 11px;font:11px/1.6 var(--mono);color:var(--tx);display:none;max-width:300px;z-index:6}
+.sp{display:inline-block;width:9px;height:9px;border:1px solid var(--g);border-top-color:transparent;border-radius:50%;animation:sx .7s linear infinite;vertical-align:-1px;margin-right:7px}
+@keyframes sx{to{transform:rotate(360deg)}}
+.ok{color:var(--g)}.bad{color:#ff8a8a}
+pre.js{font:11.5px/1.55 var(--mono);background:var(--s2);border:1px solid var(--ln);padding:12px;max-height:340px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+#pr{display:none}
+@media print{body>*:not(#pr){display:none!important}body{display:block;overflow:visible;background:#fff;color:#000}#pr{display:block;background:#fff;color:#000;font:12px/1.5 'Inter',system-ui,sans-serif;padding:0}#pr h1,#pr h2,#pr h3{font-family:'IBM Plex Mono',monospace;color:#000}#pr table{width:100%;border-collapse:collapse;margin:8px 0 18px}#pr th,#pr td{border-bottom:1px solid #bbb;padding:5px 7px;text-align:left;white-space:normal;font-size:11px}#pr .mu{color:#555}}
+</style></head><body>
+<aside><div class="logo"><i></i><span>AirSCA</span></div><nav id="nav" aria-label="Main"></nav>
+<div class="side-f"><div><span class="dot" id="odot"></span><span id="ostat">Offline mode</span></div><div>Signed in <b class="mono" id="uname">—</b></div><div>Role <span class="tag" id="urole">—</span></div><button class="btn s sm" onclick="signOut()">Sign out</button></div></aside>
+<div class="main"><div class="bar0"><input id="q" type="search" placeholder="Search packages, CVEs, scans" aria-label="Global search" autocomplete="off"><div id="sr" role="listbox"></div><div class="tb-r"><button class="btn s" onclick="go('rep')">Export report</button><button class="btn" onclick="go('db')">Import catalog</button></div></div>
+<div id="v" tabindex="-1"></div></div>
+<div class="dr" id="dr" role="dialog" aria-label="Details"></div><div id="md"></div><div id="ts" aria-live="polite"></div>
+<div id="lg" role="dialog" aria-modal="true" aria-label="Sign in"></div><div id="pr" aria-hidden="true"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IC={ov:'<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>',apps:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',scan:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',dep:'<path d="M21 8v8l-9 5-9-5V8l9-5z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',vul:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/>',graph:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/>',tri:'<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',rep:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h8"/>',db:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/>',adm:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+/* ---------- severity vocabulary (mirrors the backend bands exactly) ---------- */
+const SEV=['CRITICAL','HIGH','MEDIUM','LOW','NONE','UNKNOWN'];
+const SC={CRITICAL:'#3dff5a',HIGH:'#2bd14a',MEDIUM:'#1b8a35',LOW:'#0f4d1f',NONE:'#123021',UNKNOWN:'#5b655f'};
+const SW={CRITICAL:15,HIGH:8,MEDIUM:3,LOW:1,NONE:0,UNKNOWN:2};
+/* ---------- storage: the only permitted keys are airsca.token, airsca.user, airsca.prefs ---------- */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const token=()=>LS.get('airsca.token',null);
+const who=()=>{try{return JSON.parse(LS.get('airsca.user','null'))}catch{return null}};
+const prefs=()=>{try{return JSON.parse(LS.get('airsca.prefs','{}'))||{}}catch{return{}}};
+const setPref=(k,v)=>{const p=prefs();p[k]=v;LS.set('airsca.prefs',JSON.stringify(p))};
+const clearSession=()=>{LS.del('airsca.token');LS.del('airsca.user')};
+const RANK={viewer:0,analyst:1,admin:2};
+const role=()=>(who()||{}).role||'viewer';
+const can=r=>(RANK[role()]??0)>=RANK[r];
+const need=r=>{if(can(r))return true;toast('Your role ('+role()+') does not permit this action','err');return false};
+/* ---------- api client ---------- */
+class ApiError extends Error{constructor(status,detail,body){super(detail||('HTTP '+status));this.name='ApiError';this.status=status;this.detail=detail||('HTTP '+status);this.body=body??null}}
+async function api(path,options={}){
+  const{method,body,query,auth=true}=options;let url='/api'+path;
+  if(query){const p=new URLSearchParams();Object.keys(query).forEach(k=>{const v=query[k];if(v!==''&&v!==null&&v!==undefined)p.append(k,String(v))});const s=p.toString();if(s)url+=(url.indexOf('?')<0?'?':'&')+s}
+  const headers={};let payload;
+  if(body instanceof FormData)payload=body;
+  else if(body!==undefined&&body!==null){headers['Content-Type']='application/json';payload=JSON.stringify(body)}
+  if(auth){const t=token();if(t)headers.Authorization='Bearer '+t}
+  let res;
+  try{res=await fetch(url,{method:method||(payload!==undefined?'POST':'GET'),headers,body:payload,cache:'no-store'})}
+  catch(e){throw new ApiError(0,'The AirSCA service at this origin could not be reached ('+(e.message||e)+')')}
+  const text=await res.text();let data=null;
+  if(text){try{data=JSON.parse(text)}catch{data=text}}
+  if(!res.ok){
+    let detail=res.statusText||('HTTP '+res.status);
+    if(data&&typeof data==='object'&&data.detail)detail=typeof data.detail==='string'?data.detail:JSON.stringify(data.detail);
+    else if(typeof data==='string'&&data)detail=data.slice(0,400);
+    if(res.status===401&&auth!==false){clearSession();paintIdentity();showLogin('Your session has expired. Sign in again.')}
+    throw new ApiError(res.status,detail,data)}
+  if(res.status===204||!text)return null;
+  return data}
+/* ---------- formatting helpers ---------- */
+const fmt=t=>{if(!t)return '—';const d=new Date(t);return isNaN(d)?String(t):d.toLocaleString([],{dateStyle:'medium',timeStyle:'short'})};
+const fmtD=t=>{if(!t)return '—';const d=new Date(t);return isNaN(d)?String(t):d.toLocaleDateString([],{dateStyle:'medium'})};
+const bytes=n=>{n=Number(n||0);return n>=1048576?(n/1048576).toFixed(1)+' MB':n>=1024?(n/1024).toFixed(0)+' KB':n+' B'};
+const sid=id=>String(id||'').slice(0,8);
+const num=n=>Number(n||0).toLocaleString();
+const cv=n=>(n===null||n===undefined)?'n/a':Number(n).toFixed(1);
+const sv=s=>{const l=SEV.indexOf(s)<0?'UNKNOWN':s;return `<span class="b ${l}">${l.toLowerCase()}</span>`};
+const tg=s=>`<span class="tag">${esc(s)}</span>`;
+/* import reachability: badges only when the selected scan's analysis completed */
+const reachOn=()=>!!ST.detail&&String(ST.detail.id)===String(prefs().scan)&&((ST.detail.stats||{}).reachability||{}).analyzed===true;
+const rb=f=>!reachOn()?'<span class="mu" data-reach="na" title="not analyzed">—</span>':f.is_reachable===false?`<span class="b NIM" data-reach="0" title="${esc(f.reachability_reason||'')}">NOT IMPORTED</span>`:`<span class="b RCH" data-reach="1" title="${esc(f.reachability_reason||'')}">REACHABLE</span>`;
+function reachSummary(st){st=st||{};const r=st.reachability||{};
+  const list=a=>(a||[]).slice(0,10).map(w=>`<div class="row"><span class="mu">${esc(w)}</span></div>`).join('');
+  if(r.analyzed)return `<div class="sec">Reachability</div><div class="row" id="rsum"><span>Reachability: <b>${num(st.reachable_vulnerabilities)}</b> of <b>${num(st.total_vulnerabilities)}</b> vulnerabilities reachable · <b>${Number(st.noise_reduction_percentage||0).toFixed(1)}%</b> noise reduction</span></div>
+<div class="row"><span>Files scanned</span><span class="mono">${num(r.files_scanned)}${r.files_regex_scanned?' · '+num(r.files_regex_scanned)+' streamed (oversized)':''}${r.files_failed_parse?' · '+num(r.files_failed_parse)+' failed to parse':''}</span></div>
+<div class="row"><span>Project folder</span><span class="mono">${esc(r.project_path||'')}</span></div>${list(r.warnings)}`;
+  const why=r.project_path==null?'no project folder was given':'analysis incomplete; every finding is treated as reachable';
+  return `<div class="sec">Reachability</div><div class="row" id="rsum"><span>Reachability not analyzed</span><span class="mu">${esc(why)}</span></div>${r.project_path==null?'':list((r.incomplete_reasons||[]).length?r.incomplete_reasons:r.warnings)}`}
+const RA='tabindex="0" onkeydown="if(event.key===\'Enter\')this.click()"';
+const bar=(l,n,t)=>`<div class="bl"><span>${l}</span><b>${num(n)}</b></div><div class="bar"><i style="width:${t?Math.min(100,n/t*100):0}%"></i></div>`;
+const sel=(id,opts,v,ch,all)=>`<select id="${id}" aria-label="${id}" onchange="${ch}">${all!=null?`<option value="">${esc(all)}</option>`:''}${opts.map(o=>{const a=Array.isArray(o)?o:[o,o];return`<option value="${esc(a[0])}" ${String(a[0])===String(v)?'selected':''}>${esc(a[1])}</option>`}).join('')}</select>`;
+const worst=s=>{for(const k of SEV)if(s&&s[k])return k;return 'NONE'};
+const emptyCard=m=>`<div class="card"><div class="empty">${m}</div></div>`;
+/* ---------- toasts, modals, drawer ---------- */
+function toast(m,t){const e=document.createElement('div');e.className='to '+(t||'');e.textContent=m;$('#ts').append(e);setTimeout(()=>e.remove(),4200)}
+let MA=[];
+function modal(title,body,acts){$('#md').innerHTML=`<div class="mb" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h2>${esc(title)}</h2><div style="margin-top:6px">${body}</div><div class="err" id="merr"></div><div class="ma">${acts.map((a,i)=>`<button class="btn ${a.p?'':'s'}" data-i="${i}">${esc(a.l)}</button>`).join('')}</div></div>`;$('#md').classList.add('on');MA=acts;$('#md').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(MA[b.dataset.i].f?.()!==false)mclose()});($('#md').querySelector('input,select,textarea')||{focus(){}}).focus()}
+const mclose=()=>$('#md').classList.remove('on'),merr=m=>{$('#merr').textContent=m;return false};
+const confirmM=(t,m,fn,l='Confirm')=>modal(t,`<p class="mu">${m}</p>`,[{l:'Cancel'},{l,p:1,f:fn}]);
+const drOpen=h=>{$('#dr').innerHTML=`<button class="btn s sm x" onclick="closeD()">Close</button>${h}`;$('#dr').classList.add('on')},closeD=()=>$('#dr').classList.remove('on');
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){mclose();closeD();$('#sr').style.display='none'}});
+/* ---------- busy state and the global error surface ---------- */
+async function withBusy(sel,fn){const b=typeof sel==='string'?$(sel):sel;let old=null;
+  if(b){old=b.innerHTML;b.disabled=true;b.innerHTML='<span class="sp"></span>Working';}
+  try{return await fn()}finally{if(b){b.disabled=false;b.innerHTML=old}}}
+function fail(e,target){
+  const msg=e instanceof ApiError?(e.status?e.status+' · '+e.detail:e.detail):String((e&&e.message)||e);
+  toast(msg,'err');
+  if(target){const el=typeof target==='string'?$(target):target;
+    if(el)el.innerHTML=`<div class="card"><b>This view could not load.</b><p class="mu" style="margin-top:6px">${esc(msg)}</p><div class="fb mt"><button class="btn s" onclick="show()">Retry</button><button class="btn s" onclick="go('ov')">Back to overview</button></div></div>`}
+  return msg}
+async function guard(target,fn){try{return await fn()}catch(e){fail(e,target)}}
+/* ---------- session chrome ---------- */
+function paintIdentity(){const u=who();$('#uname').textContent=u?u.username:'—';$('#urole').textContent=u?u.role:'—';
+  const h=ST.health;const on=h&&h.offline_guard&&h.offline_guard.installed;
+  $('#odot').style.background=on?'var(--g)':'#ff8a8a';
+  $('#ostat').textContent=h?(on?'Offline guard active':'Offline guard OFF'):'Offline mode'}
+function signOut(){clearSession();ST.health=null;ST.scans=[];paintIdentity();showLogin('Signed out.')}
+function showLogin(msg){const l=$('#lg');
+  l.innerHTML=`<div class="mb"><div class="logo" style="padding:0 0 14px"><i></i><span>AirSCA</span></div><p class="mu">Air-gapped software composition analysis. Sign in to the local service.</p>
+  <label class="l" for="lu">Username</label><input class="f" id="lu" autocomplete="username" value="${esc((who()||{}).username||'admin')}">
+  <label class="l" for="lp">Password</label><input class="f" id="lp" type="password" autocomplete="current-password">
+  <div class="err" id="lerr">${esc(msg||'')}</div><div class="ma"><button class="btn" id="lgo">Sign in</button></div></div>`;
+  l.classList.add('on');$('#lgo').onclick=doLogin;
+  $('#lp').onkeydown=e=>{if(e.key==='Enter')doLogin()};$('#lu').onkeydown=e=>{if(e.key==='Enter')$('#lp').focus()};
+  setTimeout(()=>{const f=$('#lp')||{focus(){}};f.focus()},30)}
+const hideLogin=()=>$('#lg').classList.remove('on');
+async function doLogin(){
+  const u=($('#lu').value||'').trim(),p=$('#lp').value||'';
+  if(!u||!p){$('#lerr').textContent='Enter a username and a password.';return}
+  await withBusy('#lgo',async()=>{
+    try{
+      const r=await api('/auth/login',{method:'POST',body:{username:u,password:p},auth:false});
+      LS.set('airsca.token',r.access_token);
+      LS.set('airsca.user',JSON.stringify({username:r.username,role:r.role,expires_at:r.expires_at}));
+      hideLogin();toast('Signed in as '+r.username+' ('+r.role+')');await boot()}
+    catch(e){$('#lerr').textContent=e.status===401?'Invalid username or password.':e.detail}})}
+/* ---------- runtime cache (never persisted) ---------- */
+const ST={health:null,catalog:null,scans:[],detail:null,graph:null,findings:{},audit:null};
+async function loadHealth(){ST.health=await api('/health');paintIdentity();chip();return ST.health}
+async function loadScans(force){if(force||!ST.scans.length){const r=await api('/scans',{query:{limit:200}});ST.scans=r.items||[]}return ST.scans}
+function pick(list){const p=prefs();let id=p.scan;if(!list.some(s=>String(s.id)===String(id)))id=list.length?list[0].id:null;if(id!==p.scan)setPref('scan',id);return id}
+async function loadDetail(id,force){if(force||!ST.detail||String(ST.detail.id)!==String(id))ST.detail=await api('/scans/'+id);return ST.detail}
+function useScan(id,view){setPref('scan',id);ST.detail=null;ST.graph=null;go(view||'graph')}
+function scanLabel(s){return (s.evidence&&s.evidence.filename?s.evidence.filename:'manifest')+' · '+sid(s.id)+' · '+fmtD(s.created_at)}
+function picker(onchange){const id=prefs().scan;
+  if(!ST.scans.length)return '<span class="mu">No scans yet</span>';
+  return sel('scanpick',ST.scans.map(s=>[s.id,scanLabel(s)]),id,onchange)}
+function chip(){const h=ST.health,c=h&&h.catalog?h.catalog:null;
+  const el=document.getElementById('chip');if(!el)return;
+  el.innerHTML=`<span class="dot"></span>Air-gapped · Catalog ${c?num(c.advisories)+' advisories':'unknown'}${c&&c.age_days!=null?' · '+Math.floor(c.age_days)+' days old':''}`}
+/* ---------- router ---------- */
+const P={
+ ov:['Overview','Risk posture across every manifest scanned inside the air gap.',ovView],
+ apps:['Applications','Inventory of scanned manifests held by this instance.',appsView,()=>'<button class="btn" onclick="go(\'scan\')">Scan new manifest</button>'],
+ scan:['Scan','Ingest a dependency manifest and match it against the local advisory catalog.',scanView],
+ dep:['Dependencies','Every package parsed from the selected manifest, with its resolution status.',depView],
+ vul:['Findings','Deterministic matches between pinned packages and local advisories.',vulView],
+ graph:['Risk Graph','Project, packages and vulnerabilities for the selected scan.',graphView],
+ tri:['Triage','Work the findings queue worst-first, with the recorded analyst trail.',triView],
+ rep:['Reports','Export the real scan payload for transfer between networks.',repView],
+ db:['Database','Offline advisory catalog status and archive import.',dbView],
+ adm:['Administration','Service health, offline guard, local model and the audit trail.',admView]};
+let cur='ov',SIM=null,Z=null,GD=null;
+const nav=()=>{$('#nav').innerHTML=Object.keys(P).map(k=>`<button class="${k===cur?'on':''}" onclick="go('${k}')" ${k===cur?'aria-current="page"':''}>${ic(k)}<span class="t">${esc(P[k][0])}</span></button>`).join('')};
+const go=k=>{if(location.hash==='#/'+k)show();else location.hash='#/'+k};
+async function show(){
+  const k=(location.hash.match(/^#\/(\w+)/)||[])[1];cur=P[k]?k:'ov';
+  closeD();if(SIM){SIM.stop();SIM=null}
+  const p=P[cur];document.title=p[0]+' · AirSCA';
+  $('#v').innerHTML=`<header class="hd"><div><span class="tag g" id="chip"><span class="dot"></span>Air-gapped</span><h1>${esc(p[0])}</h1><p>${esc(p[1])}</p></div><div class="hda" id="hda">${p[3]?p[3]():''}</div></header><div id="pg"><div class="empty"><span class="sp"></span>Loading…</div></div>`;
+  nav();chip();$('#v').scrollTop=0;
+  await guard('#pg',()=>p[2]())}
+addEventListener('hashchange',show);
+/* ---------- overview ---------- */
+function posture(det){
+  const s=(det&&det.stats&&det.stats.severity)||{};
+  const w=SEV.reduce((a,k)=>a+(s[k]||0)*SW[k],0),sc=Math.max(0,100-w),R=52,C=2*Math.PI*R,g=sc>=80?'Good':sc>=60?'Fair':'At risk';
+  return `<div class="ring" title="100 minus the weighted vulnerability histogram the backend returned for this scan: critical 15, high 8, medium 3, low 1, unknown 2"><svg viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="Security posture score ${sc} of 100"><circle cx="70" cy="70" r="${R}" fill="none" stroke="#19232a" stroke-width="10"/><circle cx="70" cy="70" r="${R}" fill="none" stroke="#3dff5a" stroke-width="10" stroke-dasharray="${C*sc/100} ${C}" transform="rotate(-90 70 70)"/><text x="70" y="76" text-anchor="middle" fill="#e8ecea" font-family="IBM Plex Mono, monospace" font-size="32" font-weight="500">${sc}</text><text x="70" y="94" text-anchor="middle" fill="#7f8b85" opacity=".7" font-family="IBM Plex Mono, monospace" font-size="10">${g.toUpperCase()}</text></svg><div class="mu">Posture score</div></div>`}
+async function ovView(){
+  const r=await Promise.all([api('/health'),api('/catalog/status'),api('/scans',{query:{limit:200}})]);
+  ST.health=r[0];ST.catalog=r[1];ST.scans=r[2].items||[];paintIdentity();chip();
+  const h=ST.health,c=ST.catalog,id=pick(ST.scans);
+  /* ---- first-run empty state: no catalog AND no scans ---- */
+  if(!c.advisories&&!ST.scans.length){
+    $('#hda').innerHTML='';
+    $('#pg').innerHTML=`<div class="card" style="max-width:640px;margin:0 auto">
+<h3>Welcome to AirSCA — Getting started</h3>
+<p class="mu" style="margin:10px 0 18px">The database is empty. Follow these two steps before running your first scan:</p>
+<div class="row"><span><b>Step 1</b> — Import an advisory catalog</span><button class="btn sm" onclick="go('db')">Import catalog →</button></div>
+<div class="row"><span><b>Step 2</b> — Scan a dependency manifest</span><button class="btn s sm" onclick="go('scan')">Run scan →</button></div>
+<p class="mu" style="margin-top:16px;font-size:12px">Download an OSV or NVD ZIP archive, place it in the <code>datasets/</code> folder, then use <em>Import catalog</em> above. Once advisories are loaded, return here and scan a <code>requirements.txt</code>.</p>
+</div>
+<div class="card" style="margin-top:12px"><h3>Service status</h3>
+<div class="row"><span>PostgreSQL</span><span class="${h.database&&h.database.ok?'ok':'bad'}">${h.database&&h.database.ok?'connected':'unavailable'}</span></div>
+<div class="row"><span>Offline guard</span><span class="${h.offline_guard&&h.offline_guard.installed?'ok':'bad'}">${h.offline_guard&&h.offline_guard.installed?'installed':'not installed'}</span></div>
+<div class="row"><span>Local model</span><span class="${h.ollama&&h.ollama.reachable&&h.ollama.model_present?'ok':'mu'}">${h.ollama?(h.ollama.reachable?(h.ollama.model_present?'ready':'model missing'):'unreachable'):'unknown'}</span></div>
+</div>`;
+    return;
+  }
+  const det=id?await loadDetail(id,true):null;
+  let aud=null;if(can('admin')){try{aud=await api('/audit',{query:{limit:6}})}catch(e){aud=null}}
+  $('#hda').innerHTML=posture(det);
+  const st=det?det.stats:null,sev=(st&&st.severity)||{};
+  const findTot=ST.scans.reduce((a,s)=>a+(((s.stats||{}).findings)||0),0);
+  const k=(l,n,sub)=>`<div class="card kpi"><span class="kl">${esc(l)}</span><div class="kn">${n}</div><div class="mu">${sub}</div></div>`;
+  const hist=ST.scans.slice().reverse().slice(-12),mx=Math.max(1,...hist.map(s=>(((s.stats||{}).findings)||0)));
+  const pts=hist.map((s,i)=>`${hist.length>1?(i*(300/(hist.length-1))).toFixed(1):150},${(105-(((s.stats||{}).findings)||0)/mx*95).toFixed(1)}`).join(' ');
+  const bans=[];
+  if(!h.database||!h.database.ok)bans.push('The PostgreSQL connection reported an error: '+esc((h.database&&h.database.error)||'unknown')+'.');
+  if(c.stale)bans.push('The advisory catalog is '+(c.age_days==null?'of unknown age':Math.floor(c.age_days)+' days old')+', above the '+c.staleness_limit_days+' day limit. Import a newer archive in the Database view.');
+  if(!c.advisories)bans.push('The advisory catalog is empty. Nothing can be matched until an OSV or NVD archive is imported.');
+  if(h.ollama&&!h.ollama.reachable)bans.push('The local model service is unreachable, so AI context falls back to the deterministic classifier.');
+  else if(h.ollama&&!h.ollama.model_present)bans.push('The configured model '+esc(h.ollama.model)+' is not present in Ollama, so AI context uses the deterministic fallback.');
+  $('#pg').innerHTML=`${bans.map(b=>`<div class="ban">${b}</div>`).join('')}
+<div class="fb"><span class="mu">Selected scan</span>${picker("useScan(this.value,'ov')")}<button class="btn" onclick="go('scan')">Run scan</button><button class="btn s" onclick="go('graph')">Risk graph</button></div>
+<div class="grid k4">
+${k('Scans held',num(ST.scans.length),num(findTot)+' findings recorded in total')}
+${k('Dependencies',st?num(st.total):'—',st?num(st.pinned)+' pinned · '+num(st.unresolved)+' unresolved':'No scan selected')}
+${k('Findings',st?num(st.findings):'—',st?num(st.vulnerable_packages)+' affected packages':'No scan selected')}
+${k('Critical',st?num(sev.CRITICAL||0):'—','CVSS 9.0 and above')}
+${k('Not assessed',st?num(st.unresolved):'—','UNRESOLVED — never treated as safe')}</div>
+<div class="grid c3 mt">
+<div class="card"><h3>Vulnerabilities by severity</h3>${st?SEV.map(s=>bar(sv(s),sev[s]||0,Math.max(1,st.vulnerabilities||0))).join(''):'<div class="empty">No scan selected</div>'}</div>
+<div class="card"><h3>Findings by scan</h3>${ST.scans.slice(0,8).map(s=>bar(esc(scanLabel(s)),((s.stats||{}).findings)||0,Math.max(1,findTot))).join('')||'<div class="empty">No scans yet</div>'}</div>
+<div class="card"><h3>Findings after each scan</h3>${hist.length>1?`<svg viewBox="0 0 300 110" preserveAspectRatio="none" style="width:100%;height:130px"><defs><linearGradient id="tg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#b6ff00" stop-opacity=".45"/><stop offset="1" stop-color="#3dff5a" stop-opacity="0"/></linearGradient></defs><polygon points="0,110 ${pts} 300,110" fill="url(#tg)"/><polyline points="${pts}" fill="none" stroke="#9dff2e" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="mu" style="font-size:12px">${fmtD(hist[0].created_at)} to ${fmtD(hist[hist.length-1].created_at)}</div>`:'<div class="empty">Not enough scans yet</div>'}</div>
+<div class="card"><h3>Import reachability</h3>${st?reachSummary(st):'<div class="empty">No scan selected</div>'}</div>
+<div class="card"><h3>Advisory catalog</h3><div class="row"><span>Advisories</span><b>${num(c.advisories)}</b></div><div class="row"><span>Affected package records</span><b>${num(c.advisory_packages)}</b></div><div class="row"><span>Ecosystems</span><span class="mono">${esc((c.ecosystems||[]).join(', ')||'none')}</span></div><div class="row"><span>Last import</span><span>${c.last_import?fmt(c.last_import.created_at):'never'}</span></div><div class="row"><span>Freshness</span>${c.stale?'<span class="b HIGH">stale</span>':'<span class="b MEDIUM">current</span>'}</div></div>
+<div class="card"><h3>Service status</h3><div class="row"><span>Status</span>${tg(h.status)}</div><div class="row"><span>PostgreSQL</span><span class="${h.database&&h.database.ok?'ok':'bad'}">${h.database&&h.database.ok?'connected':'unavailable'}</span></div><div class="row"><span>Offline guard</span><span class="${h.offline_guard&&h.offline_guard.installed?'ok':'bad'}">${h.offline_guard&&h.offline_guard.installed?'installed':'not installed'}</span></div><div class="row"><span>Local model</span><span class="${h.ollama&&h.ollama.reachable&&h.ollama.model_present?'ok':'mu'}">${h.ollama?(h.ollama.reachable?(h.ollama.model_present?'ready':'model missing'):'unreachable'):'unknown'}</span></div><div class="row"><span>Upload limit</span><span class="mono">${bytes((h.limits||{}).max_upload_bytes)}</span></div></div>
+${can('admin')?`<div class="card"><h3>Recent activity</h3>${aud&&aud.items&&aud.items.length?aud.items.map(a=>`<div class="row"><span><b>${esc(a.action)}</b> <span class="mu">${esc(a.detail||'')}</span></span><span class="mu">${fmt(a.created_at)}</span></div>`).join(''):'<div class="empty">No audit entries</div>'}</div>`:''}
+</div>`}
+/* ---------- applications ---------- */
+async function appsView(){
+  await loadScans(true);
+  $('#pg').innerHTML=`<div class="fb"><span class="mu">${num(ST.scans.length)} scanned manifest(s)</span><button class="btn s" onclick="show()">Refresh</button></div>
+<div class="card tw"><table><tr><th>Manifest</th><th>Scan</th><th>Created</th><th>Dependencies</th><th>Unresolved</th><th>Findings</th><th>Reachability</th><th>Worst severity</th><th>Status</th><th></th></tr>
+${ST.scans.map(s=>{const st=s.stats||{},sev=st.severity||{},ra=(st.reachability||{}).analyzed===true;return `<tr class="r" ${RA} onclick="useScan('${esc(s.id)}','dep')"><td><b>${esc((s.evidence||{}).filename||'manifest')}</b><div class="mu mono" style="font-size:11px">${esc(((s.evidence||{}).sha256||'').slice(0,16))}</div></td><td class="mono">${esc(sid(s.id))}</td><td>${fmt(s.created_at)}</td><td>${num(st.total)}</td><td>${num(st.unresolved)}</td><td>${num(st.findings)}</td><td class="mono">${ra?num(st.reachable_vulnerabilities)+'/'+num(st.total_vulnerabilities)+' · '+Number(st.noise_reduction_percentage||0).toFixed(1)+'%':'<span class="mu" title="not analyzed">—</span>'}</td><td>${st.findings?sv(worst(sev)):'<span class="b NONE">none</span>'}</td><td>${tg(s.status)}</td><td style="text-align:right" onclick="event.stopPropagation()"><button class="btn s sm" onclick="useScan('${esc(s.id)}','graph')">Graph</button> <button class="btn s sm" onclick="useScan('${esc(s.id)}','vul')">Findings</button> <button class="btn s sm" onclick="useScan('${esc(s.id)}','rep')">Report</button></td></tr>`}).join('')||'<tr><td colspan="10" class="empty">No manifests have been scanned yet. Use the Scan view to ingest a requirements.txt.</td></tr>'}</table></div>`}
+/* ---------- scan ---------- */
+let FILE=null;
+const maxUpload=()=>Number(((ST.health||{}).limits||{}).max_upload_bytes||2097152);
+async function scanView(){
+  if(!ST.health)await loadHealth();
+  const max=maxUpload(),ro=!can('analyst');
+  $('#pg').innerHTML=`<div class="grid c2">
+<div class="card"><h3>Manifest</h3>
+${ro?'<div class="ban">Your role is viewer, so scanning is disabled. Ask an administrator for the analyst role.</div>':''}
+<div class="dz" id="dz" tabindex="0" role="button" aria-label="Choose or drop a manifest file">Drop a requirements.txt here, or click to choose a file<div class="mu mt">multipart field <code>file</code> · maximum ${bytes(max)}</div><div class="mt mono" id="dzn">no file selected</div></div>
+<input type="file" id="sf" accept=".txt,.in,.pip,.cfg" style="display:none" onchange="pickFile(this)">
+<label class="l" for="mt">Or paste manifest content</label><textarea id="mt" rows="10" placeholder="flask==2.0.1&#10;pyyaml==5.3.1&#10;requests>=2.0"></textarea>
+<label class="l" for="fnm">Manifest name</label><input class="f" id="fnm" value="requirements.txt">
+<label class="l" for="ppth">Project folder (optional, enables reachability)</label><input class="f" id="ppth" list="pplist" autocomplete="off" spellcheck="false" placeholder="pick a folder under an allowed root" ${ro?'disabled':''}><datalist id="pplist"></datalist>
+<div class="mu" id="proots" style="font-size:12px;margin-top:4px">${ro?'Folder scans need the analyst role.':'Loading allowed project roots…'}</div>
+<div class="fb mt"><button class="btn" id="sgo" onclick="runScan()" ${ro?'disabled':''}>Analyze</button><button class="btn s" id="spgo" onclick="runScan(true)" ${ro?'disabled':''}>Scan this project</button><button class="btn s" onclick="clearScan()">Clear</button></div>
+<div class="err" id="se"></div></div>
+<div class="card"><h3>How the parser classifies each line</h3>
+<div class="row"><span><span class="b MEDIUM">pinned</span> <span class="mono">flask==2.0.1</span></span><span class="mu">matched against the catalog</span></div>
+<div class="row"><span><span class="b UNKNOWN">unresolved</span> <span class="mono">django&gt;=3.2</span></span><span class="mu">not assessed, never assumed safe</span></div>
+<div class="row"><span><span class="tag">skipped</span> <span class="mono">-r other.txt</span></span><span class="mu">recorded in warnings</span></div>
+<div class="row"><span><span class="tag">invalid</span> <span class="mono">!!!bad==</span></span><span class="mu">reported, not matched</span></div>
+<div id="lr"></div></div></div>`;
+  wireDrop();updateFileName();if(!ro)loadProjects()}
+async function loadProjects(){const dl=$('#pplist'),hint=$('#proots');if(!dl||!hint)return;
+  try{const r=await api('/projects');
+    dl.innerHTML=(r.projects||[]).map(p=>`<option value="${esc(p.path)}" label="${esc(p.name)}${p.has_requirements?'':' · no requirements.txt'}"></option>`).join('');
+    const roots=(r.roots||[]).map(x=>`<span class="mono">${esc(x.path)}</span>${x.exists?'':' <span class="bad">(missing)</span>'}`).join(', ');
+    hint.innerHTML=roots?'Allowed roots: '+roots+(r.projects&&r.projects.length?' · '+num(r.projects.length)+' folder(s) available':' · no folders yet'):'No allowed project roots are configured (REACHABILITY_ALLOWED_ROOTS), so folder scans are disabled.'}
+  catch(e){hint.textContent='Project list unavailable: '+(e.detail||e.message||e)}}
+function clearScan(){FILE=null;const t=$('#mt');if(t)t.value='';const pp=$('#ppth');if(pp)pp.value='';const e=$('#se');if(e)e.textContent='';updateFileName()}
+function updateFileName(){const el=$('#dzn');if(el)el.textContent=FILE?FILE.name+' · '+bytes(FILE.size):'no file selected'}
+function pickFile(input){const f=input.files&&input.files[0];if(!f)return;
+  if(f.size>maxUpload()){FILE=null;input.value='';updateFileName();$('#se').textContent='That file is '+bytes(f.size)+', above the server limit of '+bytes(maxUpload())+'.';return}
+  FILE=f;$('#se').textContent='';updateFileName();toast('Selected '+f.name)}
+function wireDrop(){const z=$('#dz');if(!z)return;
+  z.onclick=()=>$('#sf').click();
+  z.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#sf').click()}};
+  z.ondragover=e=>{e.preventDefault();z.classList.add('hot')};
+  z.ondragleave=()=>z.classList.remove('hot');
+  z.ondrop=e=>{e.preventDefault();z.classList.remove('hot');const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(!f)return;
+    if(f.size>maxUpload()){$('#se').textContent='That file is '+bytes(f.size)+', above the server limit of '+bytes(maxUpload())+'.';return}
+    FILE=f;$('#se').textContent='';updateFileName();toast('Dropped '+f.name)}}
+function scanResult(r){const st=r.stats||{},sev=st.severity||{};
+  return `<h3 class="mt" style="margin-top:22px">Result · ${esc(sid(r.id))}</h3>
+<div class="row"><span>Status</span>${tg(r.status)}</div>
+<div class="row"><span>Evidence</span><span class="mono">${esc((r.evidence||{}).filename||'')} · ${bytes((r.evidence||{}).size_bytes)}${(r.evidence||{}).reused?' · reused':''}</span></div>
+<div class="row"><span>Dependencies</span><b>${num(st.total)}</b></div>
+<div class="row"><span>Pinned</span><b>${num(st.pinned)}</b></div>
+<div class="row"><span>Unresolved</span><b>${num(st.unresolved)}</b></div>
+<div class="row"><span>Skipped / invalid</span><b>${num(st.skipped)} / ${num(st.invalid)}</b></div>
+<div class="row"><span>Vulnerable packages</span><b>${num(st.vulnerable_packages)}</b></div>
+<div class="row"><span>Findings</span><b>${num(st.findings)}</b></div>
+${reachSummary(st)}
+<div class="row"><span>Severity</span><span>${SEV.filter(s=>sev[s]).map(s=>sv(s)+' '+sev[s]).join(' ')||'<span class="mu">none</span>'}</span></div>
+${st.unresolved?`<div class="ban mt"><b>${num(st.unresolved)} dependency line(s) are UNRESOLVED — not assessed.</b><div class="mu">A range, wildcard or missing specifier cannot be matched to a version interval, so these lines were never evaluated and must not be read as safe.</div></div>`:''}
+${(r.warnings||[]).length?`<div class="sec">Warnings</div>${r.warnings.map(w=>`<div class="row"><span class="mu">${esc(w)}</span></div>`).join('')}`:''}
+<div class="fb mt"><button class="btn s sm" onclick="useScan('${esc(r.id)}','dep')">Dependencies</button><button class="btn s sm" onclick="useScan('${esc(r.id)}','vul')">Findings</button><button class="btn s sm" onclick="useScan('${esc(r.id)}','graph')">Risk graph</button></div>`}
+async function runScan(projectBtn){
+  if(!need('analyst'))return;
+  const e=$('#se');e.textContent='';
+  const name=(($('#fnm').value||'').trim())||'requirements.txt';
+  const text=$('#mt').value||'',max=maxUpload(),folder=(($('#ppth')||{}).value||'').trim();
+  if(projectBtn&&!folder){e.textContent='Choose or type a project folder first.';return}
+  let opts=null;
+  if(FILE){
+    if(FILE.size>max){e.textContent='That file is '+bytes(FILE.size)+', above the server limit of '+bytes(max)+'.';return}
+    const fd=new FormData();fd.append('file',FILE,FILE.name||name);if(folder)fd.append('project_path',folder);opts={method:'POST',body:fd}}
+  else if(text.trim()){
+    const size=new Blob([text]).size;
+    if(size>max){e.textContent='That manifest is '+bytes(size)+', above the server limit of '+bytes(max)+'.';return}
+    const body={content:text,filename:name};if(folder)body.project_path=folder;opts={method:'POST',body}}
+  else if(folder)opts={method:'POST',body:{project_path:folder}};
+  else{e.textContent='Paste a manifest or choose a file first.';return}
+  $('#lr').innerHTML='<div class="empty"><span class="sp"></span>'+(folder?'Parsing, matching, walking the project and persisting…':'Parsing, matching and persisting…')+'</div>';
+  await withBusy(projectBtn?'#spgo':'#sgo',async()=>{
+    try{
+      const r=await api('/scans',opts);
+      setPref('scan',r.id);ST.detail=null;ST.graph=null;ST.findings={};ST.scans=[];
+      $('#lr').innerHTML=scanResult(r);
+      toast('Scan '+sid(r.id)+' '+r.status+' · '+num((r.stats||{}).findings)+' finding(s)')}
+    catch(err){
+      $('#lr').innerHTML='';
+      const m=err.status===413?'The manifest is larger than the server limit of '+bytes(max)+'.':err.status===422?'The service rejected this manifest: '+err.detail:err.detail;
+      e.textContent=m;toast(m,'err')}})}
+/* ---------- dependencies ---------- */
+const DF={q:'',status:'',risk:''};
+async function depView(){
+  await loadScans(true);const id=pick(ST.scans);
+  if(!id){$('#pg').innerHTML=emptyCard('No manifests have been scanned yet. <button class="btn s sm" onclick="go(\'scan\')">Run a scan</button>');return}
+  const d=await loadDetail(id,true),b=d.breakdown||{};
+  $('#pg').innerHTML=`<div class="fb">${picker("useScan(this.value,'dep')")}<input class="f" id="dq" type="search" placeholder="Filter by package, version or reason" value="${esc(DF.q)}" oninput="DF.q=this.value;depT()" aria-label="Filter packages">${sel('dst',['PINNED','UNRESOLVED'],DF.status,"DF.status=this.value;depT()",'All statuses')}${sel('drk',[['y','With findings'],['n','Without findings']],DF.risk,"DF.risk=this.value;depT()",'All risk')}<span class="mu" id="dcount"></span></div>
+<div class="grid k4"><div class="card"><h3>Pinned</h3><div class="kn">${num(b.PINNED)}</div><div class="mu">exact == specifier, matched</div></div>
+<div class="card"><h3>Unresolved</h3><div class="kn">${num(b.UNRESOLVED)}</div><div class="mu">not assessed</div></div>
+<div class="card"><h3>Skipped</h3><div class="kn">${num(b.SKIPPED)}</div><div class="mu">options, includes, VCS and URL specs</div></div>
+<div class="card"><h3>Invalid</h3><div class="kn">${num(b.INVALID)}</div><div class="mu">could not be parsed</div></div></div>
+${(d.warnings||[]).length?`<div class="card mt"><h3>Parser warnings</h3>${d.warnings.map(w=>`<div class="row"><span class="mu">${esc(w)}</span></div>`).join('')}</div>`:''}
+<div class="card tw mt" id="tb"></div>`;
+  depT()}
+function depT(){
+  const d=ST.detail;if(!d)return;
+  const q=DF.q.toLowerCase();
+  const rows=(d.packages||[]).filter(p=>{
+    if(DF.status&&p.status!==DF.status)return false;
+    if(DF.risk&&((DF.risk==='y')!==(p.finding_count>0)))return false;
+    return (p.name+' '+(p.version||'')+' '+(p.specifier||'')+' '+(p.reason||'')+' '+(p.vulnerabilities||[]).join(' ')).toLowerCase().includes(q)});
+  const cEl=$('#dcount');if(cEl)cEl.textContent=rows.length+' of '+(d.packages||[]).length+' package(s)';
+  $('#tb').innerHTML=`<table><tr><th>Package</th><th>Version</th><th>Resolution</th><th>Severity</th><th>CVSS</th><th>Findings</th><th>Vulnerabilities</th><th>Line</th></tr>
+${rows.map(p=>`<tr class="r" ${RA} onclick="openPkg('${esc(p.key)}')"><td><b>${esc(p.name)}</b><div class="mu mono" style="font-size:11px">${esc(p.norm_name)}</div></td>
+<td class="mono">${p.version?esc(p.version):'<span class="b UNKNOWN">unknown</span>'}</td>
+<td>${p.status==='PINNED'?'<span class="b MEDIUM">pinned</span>':'<span class="b UNKNOWN">unresolved</span>'}</td>
+<td>${p.status==='UNRESOLVED'?'<span class="b UNKNOWN">not assessed</span>':(p.finding_count?sv(p.severity):'<span class="b NONE">no match</span>')}</td>
+<td class="mono">${p.status==='UNRESOLVED'?'not assessed':cv(p.cvss_score)}</td>
+<td>${num(p.finding_count)}</td>
+<td class="mono" style="white-space:normal">${(p.vulnerabilities||[]).map(v=>esc(v)).join(', ')||'<span class="mu">—</span>'}</td>
+<td class="mu mono">${esc(p.line_no)}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">No packages match the filters.</td></tr>'}</table>`}
+/* ---------- findings ---------- */
+const FQ={severity:'',package:'',q:'',min_cvss:'',reachable:'',limit:50,offset:0};
+async function vulView(){
+  await loadScans(true);const id=pick(ST.scans);
+  if(!id){$('#pg').innerHTML=emptyCard('No manifests have been scanned yet. <button class="btn s sm" onclick="go(\'scan\')">Run a scan</button>');return}
+  FQ.offset=0;
+  $('#pg').innerHTML=`<div class="fb">${picker("useScan(this.value,'vul')")}
+<input class="f" id="vq" type="search" placeholder="Search CVE, summary or package" value="${esc(FQ.q)}" aria-label="Search findings" onkeydown="if(event.key==='Enter'){FQ.q=this.value;FQ.offset=0;vulLoad()}">
+<input class="f" id="vp" placeholder="Package" value="${esc(FQ.package)}" aria-label="Package filter" onkeydown="if(event.key==='Enter'){FQ.package=this.value;FQ.offset=0;vulLoad()}">
+${sel('vs',SEV,FQ.severity,"FQ.severity=this.value;FQ.offset=0;vulLoad()",'All severities')}
+${sel('vm',[['9','9.0 and above'],['7','7.0 and above'],['4','4.0 and above'],['0.1','above 0']],FQ.min_cvss,"FQ.min_cvss=this.value;FQ.offset=0;vulLoad()",'Any CVSS')}
+${sel('vr',[['true','Reachable'],['false','Not imported']],FQ.reachable,"FQ.reachable=this.value;FQ.offset=0;vulLoad()",'All')}
+${sel('vl',[['25','25 per page'],['50','50 per page'],['100','100 per page'],['200','200 per page']],String(FQ.limit),"FQ.limit=+this.value;FQ.offset=0;vulLoad()")}
+<button class="btn s sm" onclick="FQ.q=$('#vq').value;FQ.package=$('#vp').value;FQ.offset=0;vulLoad()">Apply</button>
+<button class="btn s sm" onclick="FQ.q='';FQ.package='';FQ.severity='';FQ.min_cvss='';FQ.reachable='';FQ.offset=0;show()">Reset</button></div>
+<div class="card tw" id="tb"><div class="empty"><span class="sp"></span>Loading findings…</div></div><div class="pg" id="pgr"></div>`;
+  await vulLoad()}
+async function vulLoad(){
+  const id=prefs().scan;if(!id)return;
+  const tb=$('#tb');if(tb)tb.innerHTML='<div class="empty"><span class="sp"></span>Loading findings…</div>';
+  await guard('#tb',async()=>{
+    await loadDetail(id);
+    const r=await api('/scans/'+id+'/findings',{query:{severity:FQ.severity,package:FQ.package,q:FQ.q,min_cvss:FQ.min_cvss,reachable:FQ.reachable,limit:FQ.limit,offset:FQ.offset}});
+    (r.items||[]).forEach(f=>{ST.findings[f.id]=f});
+    $('#tb').innerHTML=`<table><tr><th>Severity</th><th>Identifier</th><th>Package</th><th>Reachable</th><th>Matched</th><th>CVSS</th><th>Fixed in</th><th>Summary</th></tr>
+${(r.items||[]).map(f=>`<tr class="r" ${RA} onclick="openFinding('${esc(f.id)}')"><td>${sv(f.severity)}</td><td><b class="mono">${esc(f.osv_id)}</b><div class="mu mono" style="font-size:11px">${esc(((f.vulnerability||{}).key)||'')}</div></td><td class="mono">${esc((f.package||{}).name)} ${esc((f.package||{}).version||'')}</td><td>${rb(f)}</td><td class="mono">${esc(f.matched_version)}</td><td class="mono">${cv(f.cvss_score)}</td><td class="mono">${esc((f.fixed_versions||[]).join(', ')||'none published')}</td><td style="white-space:normal;max-width:420px">${esc(((f.advisory||{}).summary||'').slice(0,160))}</td></tr>`).join('')||'<tr><td colspan="8" class="empty">No findings match the filters. Unresolved dependencies are never matched and never reported as safe.</td></tr>'}</table>`;
+    const from=r.total?r.offset+1:0,to=r.offset+(r.items||[]).length;
+    $('#pgr').innerHTML=`<span>Showing ${num(from)}–${num(to)} of ${num(r.total)}</span>
+<button class="btn s sm" ${r.offset<=0?'disabled':''} onclick="FQ.offset=Math.max(0,FQ.offset-FQ.limit);vulLoad()">Previous</button>
+<button class="btn s sm" ${to>=r.total?'disabled':''} onclick="FQ.offset=FQ.offset+FQ.limit;vulLoad()">Next</button>
+<span class="mu">limit ${num(r.limit)} · offset ${num(r.offset)}</span>`})}
+async function allFindings(id){
+  const out=[];let offset=0;
+  for(;;){const r=await api('/scans/'+id+'/findings',{query:{limit:200,offset}});
+    (r.items||[]).forEach(f=>{ST.findings[f.id]=f;out.push(f)});
+    offset+=200;if(offset>=r.total||!(r.items||[]).length)break}
+  return out}
+/* ---------- risk graph ---------- */
+async function graphView(){
+  await loadScans(true);const id=pick(ST.scans);
+  if(!id){$('#pg').innerHTML=emptyCard('No manifests have been scanned yet. <button class="btn s sm" onclick="go(\'scan\')">Run a scan</button>');return}
+  GD=await api('/scans/'+id+'/graph');
+  const s=GD.summary||{},sev=s.severity||{};
+  $('#pg').innerHTML=`<div class="fb">${picker("useScan(this.value,'graph')")}<span class="mu">${num(s.packages)} packages</span><span class="mu">${num(s.vulnerable_packages)} affected</span><span class="mu">${num(s.vulnerabilities)} vulnerabilities</span><span class="mu">${num(s.findings)} findings</span><span class="mu">${num(s.unresolved)} unresolved (not assessed)</span></div>
+<div class="cv"><svg id="g" viewBox="0 0 1200 1200" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Project, package and vulnerability graph"></svg>
+<div class="gtt" id="gtt"></div>
+<div class="zb"><button aria-label="Zoom in" onclick="zoomG(1.3)">+</button><button aria-label="Zoom out" onclick="zoomG(.77)">−</button><button aria-label="Reset view" onclick="drawG()">⟲</button></div>
+<div class="ctl"><div class="lg"><span><i style="background:#071a0d;border:2px solid #3dff5a"></i>Project</span><span><i style="background:#0a0d12;border:1px solid #2a6b3b"></i>Package</span><span><i style="background:#3dff5a"></i>Critical</span><span><i style="background:#2bd14a"></i>High</span><span><i style="background:#1b8a35"></i>Medium</span><span><i style="background:#0a0d12;border:1px solid #2a6b3b;opacity:.35"></i>Not imported (dimmed)</span><span class="qh" title="Ring 2 holds vulnerabilities; radius comes from the backend (CVSS scaled). Dashed line: affected by. Click a CVE for its finding.">?</span></div>
+<div class="cvs"><label for="cv0">Min CVSS <b id="cvl">0.0</b></label><input id="cv0" type="range" min="0" max="10" step="0.1" value="0" oninput="drawG()"></div></div>
+<div class="card mt"><h3>Severity histogram for this scan</h3>${SEV.map(k=>bar(sv(k),sev[k]||0,Math.max(1,s.vulnerabilities||0))).join('')}</div>`;
+  drawG()}
+const zoomG=k=>{if(Z)d3.select('#g').transition().duration(200).call(Z.scaleBy,k)};
+function ttip(d){
+  if(d.type==='PROJECT')return `<b>${esc(d.label)}</b><br>project root · ring 0`;
+  const ni=d.is_reachable===false?'<br>not imported':'';
+  if(d.type==='PACKAGE')return `<b>${esc(d.label)}</b><br>${esc(d.status||'')}${d.version?' · '+esc(d.version):''}<br>${d.status==='UNRESOLVED'?'not assessed':num(d.direct_exposure_count)+' direct vulnerability exposure(s)'}${ni}`;
+  return `<b>${esc(d.key)}</b><br>${esc(d.severity||'UNKNOWN')} · CVSS ${cv(d.cvss)}<br>${esc((d.source_ids||[]).join(', '))}<br>${num((d.finding_ids||[]).length)} finding(s) · click to open${ni}`}
+function drawG(){
+  if(SIM){SIM.stop();SIM=null}
+  const svg=document.getElementById('g');if(!svg||!GD)return;
+  if(typeof d3==='undefined'){svg.outerHTML='<div class="empty">The bundled graph library could not be loaded. Check that <code>/vendor/d3.min.js</code> is present and served.</div>';return}
+  const W=1200,s=d3.select('#g');s.selectAll('*').remove();
+  const f=+($('#cv0')||{value:0}).value;const lab=$('#cvl');if(lab)lab.textContent=f.toFixed(1);
+  if(!GD.nodes.length){s.append('text').attr('x',W/2).attr('y',W/2).attr('text-anchor','middle').attr('fill','#8a9690').attr('font-size',22).text('This scan produced no graph nodes.');return}
+  const ns=GD.nodes.filter(n=>n.type!=='VULNERABILITY'||(n.cvss||0)>=f).map(d=>Object.assign({},d));
+  const ids=new Set(ns.map(n=>n.id));
+  const ls=GD.links.filter(l=>ids.has(l.source)&&ids.has(l.target)).map(d=>Object.assign({},d));
+  const df=s.append('defs');
+  const gl=df.append('filter').attr('id','glow').attr('x','-50%').attr('y','-50%').attr('width','200%').attr('height','200%');
+  gl.append('feGaussianBlur').attr('stdDeviation',5).attr('result','b');
+  const gm=gl.append('feMerge');gm.append('feMergeNode').attr('in','b');gm.append('feMergeNode').attr('in','SourceGraphic');
+  const rg=df.append('radialGradient').attr('id','ag');rg.append('stop').attr('offset','0').attr('stop-color','#2a7a3a');rg.append('stop').attr('offset','1').attr('stop-color','#071a0d');
+  const gg=s.append('g');Z=d3.zoom().scaleExtent([.2,4]).on('zoom',e=>gg.attr('transform',e.transform));s.call(Z);
+  const R=d=>Math.max(8,+d.radius||12);
+  SIM=d3.forceSimulation(ns)
+    .force('link',d3.forceLink(ls).id(d=>d.id).distance(d=>d.type==='AFFECTED_BY'?90:130))
+    .force('charge',d3.forceManyBody().strength(-800))
+    .force('radial',d3.forceRadial(d=>[0,250,450][d.ring]||0,W/2,W/2).strength(1.2))
+    .force('collide',d3.forceCollide().radius(d=>R(d)+15).iterations(2));
+  [250,450].forEach(r=>gg.append('circle').attr('cx',W/2).attr('cy',W/2).attr('r',r).attr('fill','none').attr('stroke','#162026').attr('stroke-dasharray','4,4'));
+  const ln=gg.append('g').selectAll('line').data(ls).enter().append('line')
+    .attr('stroke',d=>d.type==='AFFECTED_BY'?'#3dff5a':'#2f5a3c')
+    .attr('stroke-width',d=>d.type==='AFFECTED_BY'?2:1)
+    .attr('stroke-dasharray',d=>d.type==='AFFECTED_BY'?'6,4':null)
+    .attr('opacity',d=>d.type==='AFFECTED_BY'?.8:.5);
+  const nd=gg.append('g').selectAll('g').data(ns).enter().append('g').style('cursor','pointer').attr('tabindex',0)
+    .on('keydown',(e,d)=>{if(e.key==='Enter')click(e,d)})
+    .call(d3.drag()
+      .on('start',(e,d)=>{if(!e.active)SIM.alphaTarget(.3).restart();if(d.ring!==0){d.fx=d.x;d.fy=d.y}})
+      .on('drag',(e,d)=>{if(d.ring!==0){d.fx=e.x;d.fy=e.y}})
+      .on('end',(e,d)=>{if(!e.active)SIM.alphaTarget(0);if(d.ring!==0){d.fx=null;d.fy=null}}))
+    .on('click',click)
+    .on('mousemove',(e,d)=>{const cvEl=document.querySelector('.cv'),t=$('#gtt');if(!cvEl||!t)return;const box=cvEl.getBoundingClientRect();
+      t.innerHTML=ttip(d);t.style.display='block';
+      t.style.left=Math.max(4,Math.min(box.width-312,e.clientX-box.left+14))+'px';
+      t.style.top=Math.max(4,e.clientY-box.top-12)+'px'})
+    .on('mouseleave',()=>{const t=$('#gtt');if(t)t.style.display='none'});
+  nd.append('circle').attr('r',R)
+    .attr('fill',d=>d.type==='PROJECT'?'url(#ag)':d.type==='PACKAGE'?'#0a0d12':(SC[d.severity]||SC.UNKNOWN))
+    .attr('stroke',d=>d.type==='PROJECT'?'#3dff5a':d.type==='PACKAGE'?(d.status==='UNRESOLVED'?'#56605b':'#2a6b3b'):'#04060a')
+    .attr('stroke-dasharray',d=>d.type==='PACKAGE'&&d.status==='UNRESOLVED'?'4,3':null)
+    .attr('stroke-width',d=>d.type==='VULNERABILITY'?2:2.5)
+    .attr('filter',d=>d.severity==='CRITICAL'?'url(#glow)':null);
+  nd.filter(d=>d.type==='VULNERABILITY'&&d.cvss>0).append('text').text(d=>Number(d.cvss).toFixed(1))
+    .attr('font-family','IBM Plex Mono, monospace').attr('font-weight',500)
+    .attr('font-size',d=>Math.max(10,Math.min(18,d.cvss*1.4)))
+    .attr('fill',d=>d.severity==='CRITICAL'?'#031007':'#fff')
+    .attr('text-anchor','middle').attr('dy',4).attr('pointer-events','none');
+  nd.append('text').text(d=>d.label).attr('x',d=>R(d)+8).attr('y',4)
+    .attr('fill',d=>d.type==='PROJECT'?'#3dff5a':'#c9d3cd')
+    .attr('font-family','IBM Plex Mono, monospace').attr('font-size',12).attr('pointer-events','none');
+  nd.append('title').text(d=>d.key);
+  const op=d=>d.is_reachable===false?.35:1;nd.style('opacity',op);
+  SIM.on('tick',()=>{ns.forEach(d=>{if(d.ring===0){d.fx=W/2;d.fy=W/2}});
+    ln.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);
+    nd.attr('transform',d=>`translate(${d.x},${d.y})`)});
+  const reset=()=>{nd.style('opacity',op);ln.style('opacity',d=>d.type==='AFFECTED_BY'?.8:.5).attr('stroke-width',d=>d.type==='AFFECTED_BY'?2:1)};
+  function click(e,n){
+    e.stopPropagation();
+    if(n.type==='PROJECT'){closeD();return reset()}
+    if(n.type==='VULNERABILITY'){const fid=(n.finding_ids||[])[0];if(fid)openFinding(fid);else toast('This vulnerability node carries no finding id','err')}
+    else openPkg(n.key);
+    const hn=new Set([n.id]),hl=new Set();
+    (function up(t){ls.forEach(l=>{if(l.target.id===t){hn.add(l.source.id);hl.add(l);up(l.source.id)}})})(n.id);
+    nd.style('opacity',d=>hn.has(d.id)?1:.2);
+    ln.style('opacity',d=>hl.has(d)?1:.1).attr('stroke-width',d=>hl.has(d)?3:1)}
+  s.on('click',()=>{closeD();reset()});
+  s.call(Z.transform,d3.zoomIdentity.translate(W/2,W/2).scale(.72).translate(-W/2,-W/2))}
+/* ---------- triage ---------- */
+const TQ={severity:'',min_cvss:'',q:''};
+async function triView(){
+  await loadScans(true);const id=pick(ST.scans);
+  if(!id){$('#pg').innerHTML=emptyCard('No manifests have been scanned yet. <button class="btn s sm" onclick="go(\'scan\')">Run a scan</button>');return}
+  $('#pg').innerHTML=`<div class="fb">${picker("useScan(this.value,'tri')")}
+<input class="f" id="tq" type="search" placeholder="Search CVE, package or summary" value="${esc(TQ.q)}" aria-label="Search the queue" onkeydown="if(event.key==='Enter'){TQ.q=this.value;triLoad()}">
+${sel('tsv',SEV,TQ.severity,"TQ.severity=this.value;triLoad()",'All severities')}
+${sel('tmc',[['9','9.0 and above'],['7','7.0 and above'],['4','4.0 and above']],TQ.min_cvss,"TQ.min_cvss=this.value;triLoad()",'Any CVSS')}
+<button class="btn s sm" onclick="TQ.q=$('#tq').value;triLoad()">Apply</button></div>
+<div class="ban">Triage state is whatever the backend deterministically recorded. AirSCA stores no client-side status or assignee: analyst actions are written to the server audit trail through the real endpoints.</div>
+<div class="card tw" id="tb"><div class="empty"><span class="sp"></span>Loading queue…</div></div>
+<div class="card mt" id="th"></div>`;
+  await triLoad()}
+async function triLoad(){
+  const id=prefs().scan;if(!id)return;
+  const tb=$('#tb');if(tb)tb.innerHTML='<div class="empty"><span class="sp"></span>Loading queue…</div>';
+  await guard('#tb',async()=>{
+    await loadDetail(id);
+    const r=await api('/scans/'+id+'/findings',{query:{severity:TQ.severity,min_cvss:TQ.min_cvss,q:TQ.q,limit:200}});
+    (r.items||[]).forEach(f=>{ST.findings[f.id]=f});
+    /* stable: server CVSS order kept, reachable before not-imported within one severity */
+    const items=(r.items||[]).slice().sort((a,b)=>SEV.indexOf(a.severity)-SEV.indexOf(b.severity)||((a.is_reachable===false)-(b.is_reachable===false)));
+    $('#tb').innerHTML=`<table><tr><th>Severity</th><th>Identifier</th><th>Package</th><th>Reachable</th><th>Why it matched</th><th>Fixed in</th><th></th></tr>
+${items.map(f=>`<tr><td>${sv(f.severity)}</td><td><b class="mono">${esc(f.osv_id)}</b></td><td class="mono">${esc((f.package||{}).name)} ${esc(f.matched_version)}</td><td>${rb(f)}</td><td style="white-space:normal;max-width:430px">${esc(f.explanation)}</td><td class="mono">${esc((f.fixed_versions||[]).join(', ')||'none published')}</td><td style="text-align:right"><button class="btn s sm" onclick="openFinding('${esc(f.id)}')">Details</button> <button class="btn s sm" ${can('analyst')?'':'disabled'} onclick="openFinding('${esc(f.id)}').then(()=>enrich('${esc(f.id)}'))">AI context</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">The queue is empty for these filters.</td></tr>'}</table>
+<div class="pg"><span>${num(r.total)} finding(s) in the queue, worst first</span></div>`;
+    const th=$('#th');
+    if(!can('admin')){th.innerHTML='<h3>Analyst trail</h3><div class="empty">The audit trail is restricted to administrators.</div>';return}
+    const a=await api('/audit',{query:{action:'scan.create,finding.enrich,catalog.import',limit:20}});
+    th.innerHTML=`<h3>Analyst trail</h3>${(a.items||[]).map(x=>`<div class="row"><span><b>${esc(x.action)}</b> <span class="mu">${esc(x.detail||'')}</span></span><span class="mu">${esc(x.username||'system')} · ${fmt(x.created_at)}</span></div>`).join('')||'<div class="empty">No recorded actions yet</div>'}`})}
+/* ---------- reports ---------- */
+function download(name,text,type){
+  const b=new Blob([text],{type:type||'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+async function buildReport(id){
+  const r=await Promise.all([api('/scans/'+id),allFindings(id),api('/catalog/status')]);
+  const d=r[0],f=r[1],c=r[2];
+  return{report:'AirSCA risk report',generated_at:new Date().toISOString(),offline:true,
+    catalog:{advisories:c.advisories,advisory_packages:c.advisory_packages,ecosystems:c.ecosystems,newest_advisory_at:c.newest_advisory_at,age_days:c.age_days,stale:c.stale,staleness_limit_days:c.staleness_limit_days,last_import:c.last_import,database_version:c.database_version},
+    scan:{id:d.id,status:d.status,created_at:d.created_at,evidence:d.evidence,stats:d.stats,breakdown:d.breakdown,warnings:d.warnings},
+    packages:d.packages,findings:f}}
+async function repView(){
+  await loadScans(true);const id=pick(ST.scans);
+  if(!id){$('#pg').innerHTML=emptyCard('No manifests have been scanned yet. <button class="btn s sm" onclick="go(\'scan\')">Run a scan</button>');return}
+  const d=await loadDetail(id,true),st=d.stats||{},sev=st.severity||{};
+  $('#pg').innerHTML=`<div class="fb">${picker("useScan(this.value,'rep')")}</div>
+<div class="grid c2"><div class="card"><div style="display:flex;justify-content:space-between"><h3>${esc((d.evidence||{}).filename||'manifest')}</h3>${tg(d.status)}</div>
+<div class="row"><span>Scan</span><span class="mono">${esc(d.id)}</span></div>
+<div class="row"><span>Created</span><span>${fmt(d.created_at)}</span></div>
+<div class="row"><span>Evidence SHA-256</span><span class="mono" style="font-size:11px">${esc((d.evidence||{}).sha256||'')}</span></div>
+<div class="row"><span>Dependencies</span><b>${num(st.total)}</b></div>
+<div class="row"><span>Findings</span><b>${num(st.findings)}</b></div>
+<div class="row"><span>Critical / high</span><b>${num(sev.CRITICAL||0)} / ${num(sev.HIGH||0)}</b></div>
+<div class="row"><span>Unresolved (not assessed)</span><b>${num(st.unresolved)}</b></div>
+<div class="fb mt"><button class="btn" id="rdl" onclick="dlReport()">Download JSON</button><button class="btn s" id="rpv" onclick="previewReport()">Preview</button><button class="btn s" id="rpr" onclick="printReport()">Printable summary</button></div></div>
+<div class="card"><h3>What the export contains</h3><div class="row"><span>Scan metadata and stats</span><span class="mu">GET /api/scans/{id}</span></div><div class="row"><span>Every package with its resolution</span><span class="mu">GET /api/scans/{id}</span></div><div class="row"><span>Every finding with the matcher explanation</span><span class="mu">GET /api/scans/{id}/findings</span></div><div class="row"><span>Catalog provenance and age</span><span class="mu">GET /api/catalog/status</span></div><div class="mu mt">The file is produced in the browser from these real responses. Nothing is generated or estimated locally, and no external library is used.</div></div></div>`}
+async function dlReport(){
+  await withBusy('#rdl',async()=>{try{
+    const id=prefs().scan,rep=await buildReport(id);
+    download('airsca-report-'+sid(id)+'.json',JSON.stringify(rep,null,2));
+    toast('Report downloaded')}catch(e){fail(e)}})}
+async function previewReport(){
+  await withBusy('#rpv',async()=>{try{
+    const rep=await buildReport(prefs().scan);
+    modal('Risk report preview',`<pre class="js">${esc(JSON.stringify(rep,null,2))}</pre>`,[{l:'Close'}])}catch(e){fail(e)}})}
+function reportHtml(rep){
+  const st=rep.scan.stats||{},sev=st.severity||{};
+  return `<h1>AirSCA risk report</h1>
+<p class="mu">Generated ${esc(fmt(rep.generated_at))} · air-gapped instance · scan ${esc(rep.scan.id)}</p>
+<h3>Manifest</h3><table><tr><th>File</th><td>${esc((rep.scan.evidence||{}).filename||'')}</td></tr><tr><th>SHA-256</th><td>${esc((rep.scan.evidence||{}).sha256||'')}</td></tr><tr><th>Scanned</th><td>${esc(fmt(rep.scan.created_at))}</td></tr><tr><th>Status</th><td>${esc(rep.scan.status)}</td></tr></table>
+<h3>Summary</h3><table><tr><th>Dependencies</th><td>${num(st.total)}</td><th>Pinned</th><td>${num(st.pinned)}</td><th>Unresolved (not assessed)</th><td>${num(st.unresolved)}</td></tr>
+<tr><th>Findings</th><td>${num(st.findings)}</td><th>Affected packages</th><td>${num(st.vulnerable_packages)}</td><th>Vulnerabilities</th><td>${num(st.vulnerabilities)}</td></tr>
+<tr><th>Critical</th><td>${num(sev.CRITICAL||0)}</td><th>High</th><td>${num(sev.HIGH||0)}</td><th>Medium / low</th><td>${num(sev.MEDIUM||0)} / ${num(sev.LOW||0)}</td></tr></table>
+<h3>Findings</h3><table><tr><th>Severity</th><th>Identifier</th><th>Package</th><th>CVSS</th><th>Fixed in</th><th>Why it matched</th></tr>
+${rep.findings.map(f=>`<tr><td>${esc(f.severity)}</td><td>${esc(f.osv_id)}</td><td>${esc((f.package||{}).name)} ${esc(f.matched_version)}</td><td>${cv(f.cvss_score)}</td><td>${esc((f.fixed_versions||[]).join(', ')||'none')}</td><td>${esc(f.explanation)}</td></tr>`).join('')||'<tr><td colspan="6">No findings.</td></tr>'}</table>
+<h3>Dependencies</h3><table><tr><th>Package</th><th>Version</th><th>Resolution</th><th>Severity</th><th>Findings</th></tr>
+${rep.packages.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.version||'unknown')}</td><td>${esc(p.status)}</td><td>${p.status==='UNRESOLVED'?'not assessed':esc(p.severity)}</td><td>${num(p.finding_count)}</td></tr>`).join('')||'<tr><td colspan="5">No packages.</td></tr>'}</table>
+<h3>Catalog provenance</h3><table><tr><th>Advisories</th><td>${num(rep.catalog.advisories)}</td><th>Package records</th><td>${num(rep.catalog.advisory_packages)}</td></tr>
+<tr><th>Age (days)</th><td>${rep.catalog.age_days==null?'unknown':Math.floor(rep.catalog.age_days)}</td><th>Stale</th><td>${rep.catalog.stale?'yes':'no'}</td></tr>
+<tr><th>Last import</th><td colspan="3">${esc(rep.catalog.last_import?rep.catalog.last_import.source+' · '+fmt(rep.catalog.last_import.created_at):'never')}</td></tr></table>
+${(rep.scan.warnings||[]).length?`<h3>Warnings</h3><table>${rep.scan.warnings.map(w=>`<tr><td>${esc(w)}</td></tr>`).join('')}</table>`:''}`}
+async function printReport(){
+  await withBusy('#rpr',async()=>{try{
+    const rep=await buildReport(prefs().scan);
+    $('#pr').innerHTML=reportHtml(rep);
+    toast('Opening the print dialog');
+    setTimeout(()=>window.print(),120)}catch(e){fail(e)}})}
+/* ---------- database (offline advisory catalog) ---------- */
+async function dbView(){
+  const c=await api('/catalog/status');ST.catalog=c;
+  const sev=c.severity||{},arcs=c.archives||[];
+  $('#pg').innerHTML=`<div class="grid c2">
+<div class="card"><h3>Current catalog</h3>
+<div class="row"><span>Advisories</span><b>${num(c.advisories)}</b></div>
+<div class="row"><span>Affected package records</span><b>${num(c.advisory_packages)}</b></div>
+<div class="row"><span>Ecosystems</span><span class="mono">${esc((c.ecosystems||[]).join(', ')||'none')}</span></div>
+<div class="row"><span>Age</span><span>${c.age_days==null?'unknown':Math.floor(c.age_days)+' days'}</span></div>
+<div class="row"><span>Freshness</span>${c.stale?'<span class="b HIGH">stale</span>':'<span class="b MEDIUM">current</span>'} <span class="mu">limit ${num(c.staleness_limit_days)} days</span></div>
+<div class="row"><span>PostgreSQL</span><span class="mu mono" style="font-size:11px">${esc((c.database_version||'unknown').slice(0,60))}</span></div>
+<div class="sec">Severity across the catalog</div>${SEV.map(k=>bar(sv(k),sev[k]||0,Math.max(1,c.advisories||0))).join('')}
+<div class="sec">Last import</div>${c.last_import?`<div class="row"><span>${esc(c.last_import.source)}</span>${tg(c.last_import.status)}</div><div class="row"><span>Imported / skipped / failed</span><b>${num(c.last_import.records_imported)} / ${num(c.last_import.records_skipped)} / ${num(c.last_import.records_failed)}</b></div><div class="row"><span>When</span><span>${fmt(c.last_import.created_at)}</span></div>`:'<div class="empty">No archive has been imported yet</div>'}</div>
+<div class="card"><h3>Import an offline archive</h3>
+${can('admin')?`<p class="mu">Drop an OSV or NVD ZIP archive into the server's datasets directory, then import it by name. The file never leaves the host.</p>
+<label class="l" for="carc">Archives found in the datasets directory</label>
+${arcs.length?sel('carc',arcs.map(a=>[a.filename,a.filename+' · '+bytes(a.size_bytes)+' · '+fmtD(a.modified_at)]),'',"$('#cf').value=this.value",'Choose an archive'):'<div class="mu">No ZIP archive is present in the datasets directory.</div>'}
+<label class="l" for="cf">Archive filename</label><input class="f" id="cf" placeholder="osv-pypi.zip">
+<div class="fb mt"><button class="btn" id="cgo" onclick="doImport()">Import archive</button><button class="btn s" onclick="show()">Refresh status</button></div>
+<div class="err" id="cerr"></div><div id="cres"></div>`
+:'<div class="empty">Importing an archive requires the administrator role.</div>'}
+</div></div>`}
+async function doImport(){
+  if(!need('admin'))return;
+  const el=$('#cerr');el.textContent='';
+  const fn=($('#cf').value||'').trim();
+  if(!fn){el.textContent='Enter or choose an archive filename.';return}
+  await withBusy('#cgo',async()=>{
+    try{
+      const r=await api('/catalog/import',{method:'POST',body:{filename:fn}});
+      $('#cres').innerHTML=`<div class="sec">Import ${esc(r.status)}</div>
+<div class="row"><span>Source</span><span class="mono">${esc(r.source)}</span></div>
+<div class="row"><span>SHA-256</span><span class="mono" style="font-size:11px">${esc(r.sha256||'')}</span></div>
+<div class="row"><span>Imported</span><b>${num(r.records_imported)}</b></div>
+<div class="row"><span>Skipped</span><b>${num(r.records_skipped)}</b></div>
+<div class="row"><span>Failed</span><b>${num(r.records_failed)}</b></div>
+${(r.warnings||[]).length?r.warnings.map(w=>`<div class="row"><span class="mu">${esc(w)}</span></div>`).join(''):''}`;
+      toast('Imported '+num(r.records_imported)+' record(s) from '+r.source);
+      await loadHealth()}
+    catch(e){
+      const m=e.status===400?'Rejected: '+e.detail:e.status===404?'No such archive in the datasets directory.':e.status===403?'Only administrators can import an archive.':e.detail;
+      el.textContent=m;toast(m,'err')}})}
+/* ---------- administration ---------- */
+const AQ={action:'',q:'',limit:50,offset:0};
+async function admView(){
+  const h=await loadHealth(),u=who()||{},g=h.offline_guard||{},o=h.ollama||{},c=h.catalog||{},db=h.database||{};
+  AQ.offset=0;
+  $('#pg').innerHTML=`<div class="grid c2">
+<div class="card"><h3>Service health</h3>
+<div class="row"><span>Overall</span>${tg(h.status)}</div>
+<div class="row"><span>Application</span><span class="mono">${esc(h.app)} ${esc(h.version)}</span></div>
+<div class="row"><span>Database</span><span class="${db.ok?'ok':'bad'}">${db.ok?'connected':'unavailable'}</span></div>
+<div class="row"><span>Database version</span><span class="mu mono" style="font-size:11px">${esc((db.version||db.error||'unknown').slice(0,60))}</span></div>
+<div class="row"><span>Connection</span><span class="mu mono" style="font-size:11px">${esc(db.url||'')}</span></div>
+<div class="row"><span>Offline guard</span><span class="${g.installed?'ok':'bad'}">${g.installed?'installed':'not installed'}</span></div>
+<div class="row"><span>OFFLINE_MODE</span><span class="mono">${g.offline_mode?'1':'0'}</span></div>
+<div class="row"><span>Permitted hosts</span><span class="mu mono" style="font-size:11px">${esc((g.allowed||[]).join(', '))}</span></div>
+<div class="row"><span>Upload limit</span><span class="mono">${bytes((h.limits||{}).max_upload_bytes)}</span></div>
+<div class="row"><span>Max page size</span><span class="mono">${num((h.limits||{}).max_page_size)}</span></div></div>
+<div class="card"><h3>Catalog and local model</h3>
+<div class="row"><span>Advisories</span><b>${num(c.advisories)}</b></div>
+<div class="row"><span>Catalog age</span><span>${c.age_days==null?'unknown':Math.floor(c.age_days)+' days'} ${c.stale?'<span class="b HIGH">stale</span>':'<span class="b MEDIUM">current</span>'}</span></div>
+<div class="row"><span>Staleness limit</span><span class="mono">${num(c.staleness_limit_days)} days</span></div>
+<div class="row"><span>Ollama reachable</span><span class="${o.reachable?'ok':'bad'}">${o.reachable?'yes':'no'}</span></div>
+<div class="row"><span>Configured model</span><span class="mono">${esc(o.model||'')}</span></div>
+<div class="row"><span>Model present</span><span class="${o.model_present?'ok':'mu'}">${o.model_present?'yes':'no — the deterministic fallback is used'}</span></div>
+<div class="row"><span>Models installed</span><span class="mu mono" style="font-size:11px;white-space:normal">${esc((o.models||[]).join(', ')||'none')}</span></div>
+${o.error?`<div class="row"><span>Last model error</span><span class="bad mono" style="font-size:11px">${esc(o.error)}</span></div>`:''}
+<div class="sec">Signed-in identity</div>
+<div class="row"><span>User</span><b class="mono">${esc(u.username||'')}</b></div>
+<div class="row"><span>Role</span>${tg(u.role||'')}</div>
+<div class="row"><span>Token expires</span><span>${fmt(u.expires_at)}</span></div>
+<div class="mu mt">Roles are issued by the server. viewer reads, analyst scans and enriches, admin imports archives and reads the audit trail.</div></div>
+<div class="card" style="grid-column:1/-1"><h3>Audit log</h3>
+${can('admin')?`<div class="fb">${sel('aa',['auth.login','auth.login_failed','scan.create','scan.failed','finding.enrich','catalog.import'],AQ.action,"AQ.action=this.value;AQ.offset=0;audLoad()",'All actions')}
+<input class="f" id="aq" type="search" placeholder="Search action, detail or reference" value="${esc(AQ.q)}" aria-label="Search the audit log" onkeydown="if(event.key==='Enter'){AQ.q=this.value;AQ.offset=0;audLoad()}">
+<button class="btn s sm" onclick="AQ.q=$('#aq').value;AQ.offset=0;audLoad()">Apply</button></div>
+<div class="tw" id="atb"><div class="empty"><span class="sp"></span>Loading…</div></div><div class="pg" id="apg"></div>`
+:'<div class="empty">The audit trail is restricted to administrators.</div>'}</div></div>`;
+  if(can('admin'))await audLoad()}
+async function audLoad(){
+  const tb=$('#atb');if(tb)tb.innerHTML='<div class="empty"><span class="sp"></span>Loading…</div>';
+  await guard('#atb',async()=>{
+    const r=await api('/audit',{query:{action:AQ.action,q:AQ.q,limit:AQ.limit,offset:AQ.offset}});
+    $('#atb').innerHTML=`<table><tr><th>Time</th><th>User</th><th>Action</th><th>Detail</th><th>Reference</th></tr>
+${(r.items||[]).map(a=>`<tr><td>${fmt(a.created_at)}</td><td class="mono">${esc(a.username||'—')}</td><td><b class="mono">${esc(a.action)}</b></td><td style="white-space:normal;max-width:430px">${esc(a.detail||'')}</td><td class="mu mono" style="font-size:11px">${esc(a.ref||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No audit entries match the filters.</td></tr>'}</table>`;
+    const from=r.total?r.offset+1:0,to=r.offset+(r.items||[]).length;
+    $('#apg').innerHTML=`<span>Showing ${num(from)}–${num(to)} of ${num(r.total)}</span>
+<button class="btn s sm" ${r.offset<=0?'disabled':''} onclick="AQ.offset=Math.max(0,AQ.offset-AQ.limit);audLoad()">Previous</button>
+<button class="btn s sm" ${to>=r.total?'disabled':''} onclick="AQ.offset=AQ.offset+AQ.limit;audLoad()">Next</button>`})}
+/* ---------- package drawer ---------- */
+async function openPkg(key){
+  let d=ST.detail;
+  if(!d||!(d.packages||[]).some(p=>p.key===key)){
+    const id=prefs().scan;if(!id)return;
+    drOpen('<div class="empty"><span class="sp"></span>Loading package…</div>');
+    try{d=await loadDetail(id,true)}catch(e){fail(e);return}}
+  const p=(d.packages||[]).find(x=>x.key===key);
+  if(!p){drOpen('<div class="card">That package is not part of the selected scan.</div>');return}
+  drOpen(`${tg('Package')}<h2 class="mono mt">${esc(p.name)} ${esc(p.version||'')}</h2>
+<dl class="dl"><dt>Canonical name</dt><dd class="mono">${esc(p.norm_name)}</dd>
+<dt>Entity key</dt><dd class="mono">${esc(p.key)}</dd>
+<dt>Resolution</dt><dd>${p.status==='PINNED'?'<span class="b MEDIUM">pinned</span>':'<span class="b UNKNOWN">unresolved</span>'}</dd>
+<dt>Specifier</dt><dd class="mono">${esc(p.specifier||'none')}</dd>
+<dt>Reason</dt><dd>${esc(p.reason||'')}</dd>
+<dt>Markers</dt><dd class="mono">${esc(p.markers||'none')}</dd>
+<dt>Extras</dt><dd class="mono">${esc((p.extras||[]).join(', ')||'none')}</dd>
+<dt>Manifest line</dt><dd class="mono">${esc(p.line_no)}: ${esc(p.raw_line||'')}</dd>
+<dt>Severity</dt><dd>${p.status==='UNRESOLVED'?'<span class="b UNKNOWN">not assessed</span>':(p.finding_count?sv(p.severity):'<span class="b NONE">no match</span>')}</dd>
+<dt>Highest CVSS</dt><dd class="mono">${p.status==='UNRESOLVED'?'not assessed':cv(p.cvss_score)}</dd></dl>
+${p.status==='UNRESOLVED'?'<div class="ban">This line carries a range, a wildcard or no specifier, so no version interval could be tested. It was <b>not assessed</b> and must not be read as safe.</div>':''}
+<div class="sec">Vulnerabilities (${num((p.vulnerabilities||[]).length)})</div>
+${(p.vulnerabilities||[]).map(v=>`<div class="row"><span class="mono">${esc(v)}</span></div>`).join('')||'<p>No advisory in the local catalog matches this exact version.</p>'}
+<div class="fb mt"><button class="btn s sm" onclick="FQ.package='${esc(p.name)}';FQ.offset=0;closeD();go('vul')">Findings for this package</button></div>`)}
+/* ---------- finding drawer and AI context ---------- */
+async function openFinding(id){
+  let f=ST.findings[id];
+  if(!f){
+    drOpen('<div class="empty"><span class="sp"></span>Loading finding…</div>');
+    const sc=prefs().scan;
+    if(sc){try{await allFindings(sc)}catch(e){fail(e)}}
+    f=ST.findings[id]}
+  if(!f){drOpen('<div class="card"><b>Finding not found.</b><p class="mu">It is not part of the selected scan. Select the right scan and try again.</p></div>');return}
+  if(prefs().scan&&!reachOn()){try{await loadDetail(prefs().scan)}catch(e){}}
+  const a=f.advisory||{},p=f.package||{},v=f.vulnerability||{};
+  drOpen(`${sv(f.severity)}<h2 class="mono mt">${esc(f.osv_id)}</h2>
+<dl class="dl"><dt>Vulnerability key</dt><dd class="mono">${esc(v.key||'')}</dd>
+<dt>Package</dt><dd class="mono">${esc(p.name)} ${esc(p.version||'')}</dd>
+<dt>Matched version</dt><dd class="mono">${esc(f.matched_version)}</dd>
+<dt>Reachability</dt><dd>${rb(f)} <span class="mu">${esc(f.reachability_reason||'not analyzed')}</span></dd>
+<dt>CVSS</dt><dd class="mono">${cv(f.cvss_score)}</dd>
+<dt>Vector</dt><dd>${f.cvss_vector?`<code>${esc(f.cvss_vector)}</code>`:'<span class="mu">not published</span>'}</dd>
+<dt>Fixed versions</dt><dd class="mono">${esc((f.fixed_versions||[]).join(', ')||'none published')}</dd>
+<dt>Aliases</dt><dd class="mono">${esc((a.aliases||[]).join(', ')||'none')}</dd>
+<dt>OSV sources</dt><dd class="mono">${esc((v.source_ids||[]).join(', ')||esc(f.osv_id))}</dd></dl>
+<div class="sec">Summary</div><p>${esc(a.summary||'No summary in the advisory record.')}</p>
+<div class="sec">Why this matched</div><p class="mono" style="font-size:12px">${esc(f.explanation)}</p>
+<div class="sec">Advisory details</div><p>${esc((a.details||'No details in the advisory record.').slice(0,1800))}</p>
+<div class="sec">AI context (local model, optional)</div>
+<p class="mu" style="font-size:12px">Qualitative only. It never changes the match, the CVSS score or the severity band.</p>
+<div class="fb mt"><button class="btn" id="aigo" ${can('analyst')?'':'disabled'} onclick="enrich('${esc(f.id)}')">Generate AI context</button></div>
+<div id="ai">${can('analyst')?'':'<p class="mu">The analyst role is required to request AI context.</p>'}</div>`)}
+function enrichHtml(r){
+  const res=r.result||{},badge=r.status==='unavailable'
+    ?'<span class="b UNKNOWN">offline fallback</span>'
+    :'<span class="b CRITICAL">model</span>';
+  return `<div class="row"><span>${badge} <span class="mu mono">${esc(r.source)}</span></span><span class="mu mono">${esc(r.model)} · ${num(r.latency_ms)} ms${r.cached?' · cached':''}</span></div>
+${r.status==='unavailable'?'<p class="mu">The local model was unavailable, so this came from the deterministic keyword classifier. Treat it as a hint, not as analysis.</p>':''}
+<div class="sec">Threat vector</div><p>${esc(res.threat_vector||'')}</p>
+<div class="sec">Exploit prerequisites</div>${(res.exploit_prerequisites||[]).map(x=>`<div class="row"><span>${esc(x)}</span></div>`).join('')||'<p class="mu">none listed</p>'}
+<div class="sec">Mitigations</div>${(res.mitigations||[]).map(x=>`<div class="row"><span>${esc(x)}</span></div>`).join('')||'<p class="mu">none listed</p>'}
+<div class="sec">Attacker capability</div><p>${esc(res.attacker_capability||'')}</p>
+<div class="sec">Confidence</div><p class="mono">${res.confidence==null?'n/a':Number(res.confidence).toFixed(2)}</p>`}
+async function enrich(id){
+  if(!need('analyst'))return;
+  const box=$('#ai');if(!box)return;
+  box.innerHTML='<div class="empty"><span class="sp"></span>Asking the local model. This can take up to 60 seconds…</div>';
+  await withBusy('#aigo',async()=>{
+    try{
+      const r=await api('/findings/'+id+'/enrich',{method:'POST'});
+      box.innerHTML=enrichHtml(r);
+      toast(r.status==='unavailable'?'Model unavailable — deterministic fallback used':'AI context ready ('+r.source+')',r.status==='unavailable'?'err':'')}
+    catch(e){
+      box.innerHTML=`<p class="bad">${esc(e.detail)}</p><p class="mu">The deterministic finding above is unaffected.</p>`;
+      toast(e.detail,'err')}})}
+/* ---------- global search (server backed) ---------- */
+let SQT=null;
+$('#q').addEventListener('input',e=>{
+  const q=e.target.value.trim();clearTimeout(SQT);
+  if(q.length<2){$('#sr').style.display='none';return}
+  SQT=setTimeout(()=>searchNow(q),250)});
+async function searchNow(q){
+  const r=$('#sr');r.innerHTML='<div class="empty"><span class="sp"></span>Searching…</div>';r.style.display='block';
+  try{
+    const out=[],lq=q.toLowerCase();
+    const scans=await loadScans();
+    scans.filter(s=>(((s.evidence||{}).filename||'')+' '+s.id).toLowerCase().includes(lq)).slice(0,3)
+      .forEach(s=>out.push(['Scan',scanLabel(s),`useScan('${esc(s.id)}','dep')`]));
+    const id=prefs().scan;
+    if(id){
+      const d=await loadDetail(id);
+      (d.packages||[]).filter(p=>(p.name+' '+p.norm_name).toLowerCase().includes(lq)).slice(0,5)
+        .forEach(p=>out.push(['Package',p.name+' '+(p.version||'unresolved'),`openPkg('${esc(p.key)}')`]));
+      const fr=await api('/scans/'+id+'/findings',{query:{q,limit:6}});
+      (fr.items||[]).forEach(f=>{ST.findings[f.id]=f;out.push(['CVE',f.osv_id+' · '+((f.package||{}).name||''),`openFinding('${esc(f.id)}')`])})}
+    r.innerHTML=out.slice(0,12).map(x=>`<button onclick="${x[2]};$('#sr').style.display='none'"><span class="tag">${x[0]}</span>${esc(x[1])}</button>`).join('')||'<div class="empty">No results</div>'}
+  catch(e){r.innerHTML=`<div class="empty">${esc(e.detail||e.message)}</div>`}}
+/* ---------- boot ---------- */
+async function boot(){
+  nav();paintIdentity();
+  if(!token()){showLogin();return}
+  try{await api('/catalog/status')}
+  catch(e){if(e.status===401)return;toast('The service answered with an error: '+e.detail,'err')}
+  hideLogin();
+  try{await loadHealth()}catch(e){toast('Health probe failed: '+(e.detail||e.message),'err')}
+  paintIdentity();
+  if(!location.hash)location.hash='#/ov';else await show()}
+boot();
+</script></body></html>

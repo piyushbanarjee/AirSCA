@@ -1,0 +1,8 @@
+# Data-science stack with a mix of old and recent pins.
+numpy==1.21.0
+pandas==1.3.0
+scipy==1.7.0
+scikit-learn==0.24.2
+pillow==8.2.0
+jupyter==1.0.0
+tensorflow==2.5.0

@@ -1,0 +1,9 @@
+# AirSCA development and test dependencies (build-time only; nothing here runs in production).
+# Pinned to the exact versions installed and verified in this workspace's venv (CPython 3.14).
+# Install with:  python -m pip install -r requirements-dev.txt
+-r requirements.txt
+pytest==9.2.0
+mypy==2.4.1
+# Browser UI check only; it drives the system Edge/Chrome via channel="msedge"/"chrome".
+# Never run `playwright install` (no browser download).
+playwright==1.64.1

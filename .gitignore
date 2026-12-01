@@ -1,0 +1,93 @@
+# =============================================================================
+#  AirSCA — .gitignore
+#
+#  Strict exclusions for an open-source release:
+#    - secrets and local configuration
+#    - local database files
+#    - offline advisory datasets (large binary archives)
+#    - Python and tooling caches
+#    - editor and OS metadata
+# =============================================================================
+
+# ---- Secrets and local configuration ----------------------------------------
+.env
+# Keep .env.example (the safe template) tracked
+!.env.example
+
+# ---- Offline advisory dataset archives (large binaries) ---------------------
+datasets/
+# Allow the placeholder README inside datasets/ if one exists
+!datasets/README.md
+
+# ---- Database files ---------------------------------------------------------
+# SQLite (any variant)
+*.sqlite
+*.sqlite3
+*.db
+
+# PostgreSQL data directories (if ever run locally via initdb)
+pgdata/
+pg_data/
+postgres-data/
+
+# ---- Python caches and build artefacts --------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+
+# Packaging / distribution
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+lib/
+lib64/
+.installed.cfg
+MANIFEST
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+.env.bak
+
+# ---- Type-checking and testing caches ---------------------------------------
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.cover
+.tox/
+.nox/
+
+# ---- Editor and IDE metadata ------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Jupyter notebooks (if any) ---------------------------------------------
+.ipynb_checkpoints/
+
+# ---- Temporary / scratch files ----------------------------------------------
+_tmp_*.js
+_tmp_*.py
+*.tmp
+*.bak
+

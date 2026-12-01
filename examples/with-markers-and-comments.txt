@@ -1,0 +1,10 @@
+# Environment markers, inline comments, hashes and line continuations
+# all parse correctly; the version pin is still read for matching.
+flask==2.0.1 ; python_version >= "3.7"
+pyyaml==5.3.1  # inline comment after a pin
+colorama==0.4.4 ; sys_platform == "win32"
+
+cryptography==3.4.7 \
+    --hash=sha256:0000000000000000000000000000000000000000000000000000000000000000
+
+requests>=2.25.0 ; extra == "security"   # UNRESOLVED range with a marker

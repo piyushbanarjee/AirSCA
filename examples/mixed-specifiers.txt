@@ -1,0 +1,21 @@
+# Demonstrates every classification the parser produces.
+#
+# PINNED      - exact == pin, gets matched against the catalog
+# UNRESOLVED  - ranges/wildcards/unversioned: never assumed safe, surfaced as "not assessed"
+# SKIPPED     - VCS/URL/editable/-r includes
+# INVALID     - malformed lines
+
+flask==2.0.1                      # PINNED
+cryptography==3.4.7               # PINNED
+
+requests>=2.0                     # UNRESOLVED (range)
+urllib3<2.0                       # UNRESOLVED (range)
+django~=3.2                       # UNRESOLVED (compatible release)
+celery==5.*                       # UNRESOLVED (wildcard)
+numpy                             # UNRESOLVED (unversioned)
+
+-r requirements-dev.txt           # SKIPPED (include directive)
+-e ./local-package                # SKIPPED (editable install)
+git+https://example.invalid/pkg.git#egg=pkg   # SKIPPED (VCS url)
+
+===not-a-valid-requirement===     # INVALID
