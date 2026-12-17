@@ -359,3 +359,9 @@ class ProjectListResponse(BaseModel):
     projects: list[ProjectEntry] = Field(default_factory=list)
     #: ``true`` when the listing hit its cap and more folders exist.
     truncated: bool = False
+
+
+class PdfRenderRequest(BaseModel):
+    """Self-contained report HTML sent to ``POST /api/scans/{id}/report.pdf``."""
+
+    html: str = Field(min_length=1)

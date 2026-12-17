@@ -36,10 +36,11 @@ from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import parse_qsl
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from pydantic import BaseModel
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, aliased
+from starlette.concurrency import run_in_threadpool
 
 from api.routers import (
     DEFAULT_PAGE_SIZE,
@@ -57,6 +58,7 @@ from api.schemas import (
     FindingVulnerability,
     GraphResponse,
     PackageRow,
+    PdfRenderRequest,
     ScanDetailResponse,
     ScanListResponse,
     ScanStats,
@@ -78,6 +80,7 @@ from db.models import (
 from db.session import get_db
 from services.dedupe import group_advisories
 from services.graph_builder import ScanNotFound, build_graph
+from services.pdf_report import PdfRendererUnavailableError, render_html_to_pdf
 from services.matcher import match_packages
 from services.parser import (
     STATUS_PINNED,
@@ -1160,3 +1163,39 @@ def get_scan_graph(
             status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
         ) from None
     return GraphResponse(**payload)
+
+
+@router.post(
+    "/{scan_id}/report.pdf",
+    summary="Render a self-contained printable report HTML document to PDF offline",
+    responses={200: {"content": {"application/pdf": {}}}},
+)
+async def export_scan_pdf(
+    scan_id: str,
+    body: PdfRenderRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role("viewer")),
+) -> Response:
+    """Verify the scan exists and convert the report HTML to PDF offline."""
+    scan = await run_in_threadpool(_load_scan, db, scan_id)
+    if scan is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"scan '{scan_id}' was not found",
+        )
+    try:
+        pdf_bytes = await run_in_threadpool(render_html_to_pdf, body.html)
+    except PdfRendererUnavailableError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_501_NOT_IMPLEMENTED,
+            detail=str(exc),
+        ) from None
+    short_id = str(scan.id)[:8]
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="airsca-report-{short_id}.pdf"',
+            "Cache-Control": "no-store",
+        },
+    )

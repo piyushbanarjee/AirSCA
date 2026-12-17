@@ -38,7 +38,10 @@ class BodySizeLimitMiddleware:
     @staticmethod
     def _limit_for(path: str) -> int:
         settings = get_settings()
-        if path.rstrip("/") == SCAN_PATH:
+        normalized = path.rstrip("/")
+        if normalized == SCAN_PATH or (
+            normalized.startswith(f"{SCAN_PATH}/") and normalized.endswith("/report.pdf")
+        ):
             return settings.MAX_UPLOAD_BYTES + MULTIPART_OVERHEAD
         return settings.MAX_REQUEST_BYTES
 
