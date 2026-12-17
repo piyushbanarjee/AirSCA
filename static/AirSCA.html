@@ -793,7 +793,7 @@ ${r.status==='unavailable'?'<p class="mu">The local model was unavailable, so th
 async function enrich(id){
   if(!need('analyst'))return;
   const box=$('#ai');if(!box)return;
-  box.innerHTML='<div class="empty"><span class="sp"></span>Asking the local model. This can take up to 60 seconds…</div>';
+  box.innerHTML='<div class="empty"><span class="sp"></span>Asking the local model (cold start may take up to 2 minutes)…</div>';
   await withBusy('#aigo',async()=>{
     try{
       const r=await api('/findings/'+id+'/enrich',{method:'POST'});

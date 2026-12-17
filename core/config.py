@@ -46,6 +46,10 @@ class Settings(BaseSettings):
     # --- local LLM (qualitative enrichment only; never affects deterministic results) ---
     OLLAMA_URL: str = "http://127.0.0.1:11434"
     OLLAMA_MODEL: str = "llama3.2:3b"
+    OLLAMA_TIMEOUT_SECONDS: float = 120.0
+    OLLAMA_NUM_CTX: int = 2560
+    OLLAMA_NUM_PREDICT: int = 384
+    OLLAMA_KEEP_ALIVE: str = "15m"
 
     # --- ingestion limits --------------------------------------------------------------
     MAX_UPLOAD_BYTES: int = 2097152
@@ -112,6 +116,13 @@ class Settings(BaseSettings):
     def _positive_expiry(cls, value: int) -> int:
         if value <= 0:
             raise ValueError("JWT_EXPIRE_MINUTES must be greater than zero")
+        return value
+
+    @field_validator("OLLAMA_TIMEOUT_SECONDS", "OLLAMA_NUM_CTX", "OLLAMA_NUM_PREDICT")
+    @classmethod
+    def _positive_ollama_limit(cls, value: int | float, info: ValidationInfo) -> int | float:
+        if value <= 0:
+            raise ValueError(f"{info.field_name} must be greater than zero")
         return value
 
     @field_validator("MATCH_ECOSYSTEMS", mode="before")

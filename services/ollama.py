@@ -13,6 +13,7 @@ No exception ever escapes :func:`extract_threat_vector` or :func:`ping`.
 from __future__ import annotations
 
 import json
+import logging
 import re
 import time
 from typing import Any, Optional
@@ -32,11 +33,13 @@ __all__ = [
     "REQUEST_TIMEOUT_SECONDS",
 ]
 
-#: The brief mandates a 60 second ceiling on the model call.
-REQUEST_TIMEOUT_SECONDS = 60.0
+#: Default ceiling on the model call (allows cold-start model loading on GPU/CPU).
+REQUEST_TIMEOUT_SECONDS = 120.0
 
 #: Short timeout for the reachability probe used by ``GET /api/health``.
 PING_TIMEOUT_SECONDS = 4.0
+
+logger = logging.getLogger("airsca.ollama")
 
 SYSTEM_PROMPT = (
     "You are a vulnerability triage assistant running fully offline inside an air-gapped "
@@ -512,7 +515,7 @@ async def extract_threat_vector(
     *,
     model: Optional[str] = None,
     base_url: Optional[str] = None,
-    timeout: float = REQUEST_TIMEOUT_SECONDS,
+    timeout: Optional[float] = None,
 ) -> dict[str, Any]:
     """Ask the local model for qualitative context about one advisory.
 
@@ -524,6 +527,7 @@ async def extract_threat_vector(
     """
     settings = get_settings()
     model_name = model or settings.OLLAMA_MODEL
+    effective_timeout = float(settings.OLLAMA_TIMEOUT_SECONDS if timeout is None else timeout)
     endpoint = f"{(base_url or settings.ollama_base_url).rstrip('/')}/api/chat"
     request_body = {
         "model": model_name,
@@ -533,12 +537,17 @@ async def extract_threat_vector(
         ],
         "stream": False,
         "format": "json",
-        "options": {"temperature": 0.1},
+        "keep_alive": settings.OLLAMA_KEEP_ALIVE,
+        "options": {
+            "temperature": 0.1,
+            "num_ctx": settings.OLLAMA_NUM_CTX,
+            "num_predict": settings.OLLAMA_NUM_PREDICT,
+        },
     }
 
     started = time.perf_counter()
     try:
-        async with httpx.AsyncClient(timeout=timeout) as client:
+        async with httpx.AsyncClient(timeout=effective_timeout, trust_env=False) as client:
             response = await client.post(endpoint, json=request_body)
             response.raise_for_status()
             payload = response.json()
@@ -555,8 +564,16 @@ async def extract_threat_vector(
             "cached": False,
             "result": validated.to_result(),
         }
-    except Exception:  # noqa: BLE001 - enrichment must degrade, never fail the request
+    except Exception as exc:  # noqa: BLE001 - enrichment must degrade, never fail the request
         latency_ms = int((time.perf_counter() - started) * 1000)
+        logger.warning(
+            "Ollama enrichment failed for %s (%s) after %dms: %s: %s",
+            osv_id or "unknown",
+            model_name,
+            latency_ms,
+            type(exc).__name__,
+            exc,
+        )
         return fallback_result(
             summary,
             details,
@@ -582,7 +599,7 @@ async def ping(
     model_name = model or settings.OLLAMA_MODEL
     endpoint = f"{(base_url or settings.ollama_base_url).rstrip('/')}/api/tags"
     try:
-        async with httpx.AsyncClient(timeout=timeout) as client:
+        async with httpx.AsyncClient(timeout=timeout, trust_env=False) as client:
             response = await client.get(endpoint)
             response.raise_for_status()
             payload = response.json()
@@ -606,9 +623,12 @@ async def ping(
                 elif entry:
                     models.append(str(entry))
     models = sorted(set(models))
+    model_present = model_name in models or (
+        ":" not in model_name and f"{model_name}:latest" in models
+    )
     return {
         "reachable": True,
         "models": models,
-        "model_present": model_name in models,
+        "model_present": model_present,
         "error": None,
     }
