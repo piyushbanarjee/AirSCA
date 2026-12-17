@@ -52,7 +52,7 @@ Initialise the schema, create the first administrator interactively, then start 
 1. Obtain the [OSV PyPI archive](https://osv-vulnerabilities.storage.googleapis.com/PyPI/all.zip) on a connected machine. Place the ZIP in `datasets/` under a recognisable name, such as `PyPI-all.zip`.
 2. Open <http://127.0.0.1:8000/> and sign in with the administrator account you created.
 3. Open **Database**, select the staged ZIP and import it. Check the import status and catalogue age.
-4. Open **Scan**, upload [the example manifest](examples/vulnerable-webapp.txt), then review the **Findings** or **Risk Graph**.
+4. Open **Scan**, upload the [OWASP PyGoat requirements example](examples/owasp-pygoat-requirements.txt), then review **Dependencies**, **Findings** or the **Risk Graph**. Other source-attributed system examples and their scope notes are in [examples/](examples/README.md). Results depend on the locally imported catalogue.
 
 ![AirSCA scan form showing file upload, pasted requirements and the four parser classifications](docs/images/manifest-scan.png)
 
@@ -63,9 +63,9 @@ The API reference is available locally at `/api/docs`. Viewers can read results.
 The CLI uses the local PostgreSQL catalogue directly. It accepts a manifest file, a directory containing `requirements.txt`, or `-` for standard input.
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/airsca_scan.py examples/vulnerable-webapp.txt
-.\.venv\Scripts\python.exe scripts/airsca_scan.py --format json -o report.json examples/vulnerable-webapp.txt
-.\.venv\Scripts\python.exe scripts/airsca_scan.py --format sarif -o report.sarif --fail-on high examples/vulnerable-webapp.txt
+.\.venv\Scripts\python.exe scripts/airsca_scan.py examples/owasp-pygoat-requirements.txt
+.\.venv\Scripts\python.exe scripts/airsca_scan.py --format json -o report.json examples/open-webui-backend-sample.txt
+.\.venv\Scripts\python.exe scripts/airsca_scan.py --format sarif -o report.sarif examples/owasp-pygoat-requirements.txt
 ```
 
 Use `--fail-on-unresolved` to include unresolved or invalid declarations in a build gate. Exit codes are `0` when no configured gate fires, `1` when a gate fires, `2` for usage or input errors and `3` for environment or catalogue failures.

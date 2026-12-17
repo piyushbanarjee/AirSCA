@@ -88,6 +88,20 @@ desktop.ini
 # ---- Temporary / scratch files ----------------------------------------------
 _tmp_*.js
 _tmp_*.py
+_repack_nvd.py
 *.tmp
 *.bak
+
+# ---- AI agent / IDE spec & working directories ------------------------------
+.agents/
+.kiro/
+design.md
+requirements.md
+tasks.md
+summary.md
+
+# ---- Thesis / Black Book documentation & copyright manuscripts --------------
+BLACK_BOOK_DOCUMENTATION/
+Black_Book_Enhanced/
+*.docx
 

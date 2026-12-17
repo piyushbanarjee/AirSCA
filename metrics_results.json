@@ -1,0 +1,301 @@
+{
+  "generated_at": "2026-10-29T14:38:51+00:00",
+  "dataset": {
+    "seed": 20261029,
+    "archive": "PyPI-all.zip",
+    "advisories_live": 25606,
+    "advisories_withdrawn": 616,
+    "pins": 364,
+    "distinct_names": 240,
+    "popular_names": 40,
+    "positive_pairs": 2169,
+    "vulnerable_pins": 360
+  },
+  "engine": {
+    "pypi_only": {
+      "ecosystems": [
+        "PyPI"
+      ],
+      "advisory_level": {
+        "tp": 2169,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "pin_level": {
+        "tp": 360,
+        "fp": 0,
+        "fn": 0,
+        "tn": 4,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0
+      },
+      "recall_by_decision": {
+        "versions": {
+          "found": 2123,
+          "total": 2123,
+          "recall": 1.0
+        },
+        "range": {
+          "found": 46,
+          "total": 46,
+          "recall": 1.0
+        }
+      },
+      "false_positive_examples": [],
+      "false_negative_examples": [],
+      "warnings": 161
+    },
+    "all_ecosystems": {
+      "ecosystems": "all",
+      "advisory_level": {
+        "tp": 2169,
+        "fp": 236,
+        "fn": 0,
+        "precision": 0.9019,
+        "recall": 1.0,
+        "f1": 0.9484
+      },
+      "pin_level": {
+        "tp": 360,
+        "fp": 0,
+        "fn": 0,
+        "tn": 4,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0
+      },
+      "recall_by_decision": {
+        "versions": {
+          "found": 2123,
+          "total": 2123,
+          "recall": 1.0
+        },
+        "range": {
+          "found": 46,
+          "total": 46,
+          "recall": 1.0
+        }
+      },
+      "false_positive_examples": [
+        "aiohttp==0.22.0: ['CVE-2023-37276', 'CVE-2023-47627', 'CVE-2023-47641']",
+        "aiohttp==3.0.9: ['CVE-2023-37276', 'CVE-2023-47627', 'CVE-2023-47641']",
+        "ansible==2.10.1: ['CVE-2023-5764', 'CVE-2024-0690']",
+        "babel==0.9.1: ['CVE-2023-45133']",
+        "babel==0.9.3: ['CVE-2023-45133']"
+      ],
+      "false_negative_examples": [],
+      "warnings": 172
+    }
+  },
+  "dedupe": {
+    "distinct_advisory_ids": 1489,
+    "vulnerability_groups": 883,
+    "reduction": 0.407,
+    "groups_with_multiple_cve_ids": 1
+  },
+  "manual_cases": {
+    "n": 12,
+    "airsca_pass": 12,
+    "reference_pass": 12,
+    "rows": [
+      {
+        "case": "introduced 0 / fixed 2.0.3 - boundary fixed",
+        "expected": false,
+        "airsca": false,
+        "reference": false
+      },
+      {
+        "case": "introduced 0 / fixed 2.0.3 - just below",
+        "expected": true,
+        "airsca": true,
+        "reference": true
+      },
+      {
+        "case": "introduced 2.0.0 - below introduced",
+        "expected": false,
+        "airsca": false,
+        "reference": false
+      },
+      {
+        "case": "last_affected is inclusive",
+        "expected": true,
+        "airsca": true,
+        "reference": true
+      },
+      {
+        "case": "just above last_affected",
+        "expected": false,
+        "airsca": false,
+        "reference": false
+      },
+      {
+        "case": "second introduced before fixed",
+        "expected": false,
+        "airsca": false,
+        "reference": false
+      },
+      {
+        "case": "events out of order",
+        "expected": true,
+        "airsca": true,
+        "reference": true
+      },
+      {
+        "case": "two disjoint intervals - gap",
+        "expected": false,
+        "airsca": false,
+        "reference": false
+      },
+      {
+        "case": "two disjoint intervals - second",
+        "expected": true,
+        "airsca": true,
+        "reference": true
+      },
+      {
+        "case": "GIT range is not a version range",
+        "expected": false,
+        "airsca": false,
+        "reference": false
+      },
+      {
+        "case": "pre-release below fixed",
+        "expected": true,
+        "airsca": true,
+        "reference": true
+      },
+      {
+        "case": "epoch ordering",
+        "expected": false,
+        "airsca": false,
+        "reference": false
+      }
+    ]
+  },
+  "parser_cases": {
+    "n": 14,
+    "pass": 14,
+    "rows": [
+      {
+        "line": "flask==2.0.1",
+        "expected": "PINNED",
+        "got": "PINNED"
+      },
+      {
+        "line": "Django==3.1.2  # comment",
+        "expected": "PINNED",
+        "got": "PINNED"
+      },
+      {
+        "line": "urllib3==1.26.4 ; python_version<'3.12'",
+        "expected": "PINNED",
+        "got": "PINNED"
+      },
+      {
+        "line": "pkg===1.0",
+        "expected": "PINNED",
+        "got": "PINNED"
+      },
+      {
+        "line": "pkg==1.0,!=1.0.1",
+        "expected": "PINNED",
+        "got": "PINNED"
+      },
+      {
+        "line": "django>=3.2",
+        "expected": "UNRESOLVED",
+        "got": "UNRESOLVED"
+      },
+      {
+        "line": "requests==2.*",
+        "expected": "UNRESOLVED",
+        "got": "UNRESOLVED"
+      },
+      {
+        "line": "pkg==1.0,==2.0",
+        "expected": "UNRESOLVED",
+        "got": "UNRESOLVED"
+      },
+      {
+        "line": "numpy",
+        "expected": "UNRESOLVED",
+        "got": "UNRESOLVED"
+      },
+      {
+        "line": "-r other.txt",
+        "expected": "SKIPPED",
+        "got": "SKIPPED"
+      },
+      {
+        "line": "-e .",
+        "expected": "SKIPPED",
+        "got": "SKIPPED"
+      },
+      {
+        "line": "git+https://example.com/x.git#egg=y",
+        "expected": "SKIPPED",
+        "got": "SKIPPED"
+      },
+      {
+        "line": "!!!bad==",
+        "expected": "INVALID",
+        "got": "INVALID"
+      },
+      {
+        "line": "# only a comment",
+        "expected": "SKIPPED",
+        "got": "SKIPPED"
+      }
+    ]
+  },
+  "reachability": {
+    "n": 5,
+    "tp": 2,
+    "tn": 3,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "accuracy": 1.0,
+    "noise_reduction_percentage": 60.0
+  },
+  "performance": {
+    "small": {
+      "pins": 20,
+      "runs": 7,
+      "p50_ms": 164.6,
+      "max_ms": 248.8
+    },
+    "medium": {
+      "pins": 200,
+      "runs": 7,
+      "p50_ms": 1018.6,
+      "max_ms": 1168.2
+    },
+    "large": {
+      "pins": 364,
+      "runs": 7,
+      "p50_ms": 1056.5,
+      "max_ms": 1144.6
+    }
+  },
+  "machine": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.14.7"
+  },
+  "live_counts_unchanged": true,
+  "unmeasured": [
+    "Completeness of the OSV data itself: the benchmark checks fidelity to OSV, not whether OSV knows every real vulnerability.",
+    "Comparison with pip-audit or osv-scanner: neither is installed, and neither can be installed offline here.",
+    "Transitive dependencies and lockfile formats: only pinned requirements.txt lines are in scope.",
+    "NVD-derived matching quality: NVD records are keyed by CPE product names, so they are excluded from the default scope; the all-ecosystems row shows their cost.",
+    "Baseline engine before the fixes: the project is not under version control and no snapshot of the old matcher was kept, so no measured before/after exists."
+  ]
+}
