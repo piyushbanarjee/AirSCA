@@ -1,0 +1,53 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: airsca
+      POSTGRES_USER: airsca
+      POSTGRES_PASSWORD: ${AIRSCA_DB_PASSWORD:-airsca}
+    volumes:
+      - airsca_pgdata:/var/lib/postgresql/data
+    networks:
+      - airsca_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airsca -d airsca"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    image: airsca:1.0.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://airsca:${AIRSCA_DB_PASSWORD:-airsca}@db:5432/airsca
+      # Air-gapping inside Docker Compose is enforced by the internal network below
+      # (the Python loopback guard cannot allow Docker DNS service names like "db").
+      OFFLINE_MODE: "0"
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env or shell environment before starting}
+      DATASETS_DIR: /app/datasets
+      REACHABILITY_ALLOWED_ROOTS: /app/projects
+      OLLAMA_URL: ${OLLAMA_URL:-http://127.0.0.1:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:latest}
+    volumes:
+      - ./datasets:/app/datasets
+      - ./projects:/app/projects
+    networks:
+      - airsca_internal
+      - airsca_web
+
+volumes:
+  airsca_pgdata:
+
+networks:
+  # Isolated backend network for PostgreSQL (no internet route).
+  airsca_internal:
+    internal: true
+  # Loopback-published frontend network for 127.0.0.1:8000 port binding.
+  airsca_web:

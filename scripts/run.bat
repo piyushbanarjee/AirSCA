@@ -48,8 +48,13 @@ call "%ROOT%\.venv\Scripts\activate.bat"
 if errorlevel 1 goto :fail
 
 rem ---- dependencies ----------------------------------------------------------
-echo [AirSCA] installing dependencies from "%ROOT%\requirements.txt"
-"%VPY%" -m pip install --disable-pip-version-check -r "%ROOT%\requirements.txt"
+if exist "%ROOT%\wheelhouse" (
+  echo [AirSCA] installing offline dependencies from "%ROOT%\wheelhouse"
+  "%VPY%" -m pip install --disable-pip-version-check --no-index --find-links="%ROOT%\wheelhouse" -r "%ROOT%\requirements.txt"
+) else (
+  echo [AirSCA] installing dependencies from "%ROOT%\requirements.txt"
+  "%VPY%" -m pip install --disable-pip-version-check -r "%ROOT%\requirements.txt"
+)
 if errorlevel 1 goto :fail
 
 rem ---- environment file ------------------------------------------------------

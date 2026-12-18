@@ -19,6 +19,9 @@ datasets/
 # Allow the placeholder README inside datasets/ if one exists
 !datasets/README.md
 
+# ---- Offline Python dependency wheelhouse ----------------------------------
+wheelhouse/
+
 # ---- Database files ---------------------------------------------------------
 # SQLite (any variant)
 *.sqlite

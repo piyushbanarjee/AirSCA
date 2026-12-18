@@ -44,9 +44,15 @@ VPY="${ROOT}/.venv/bin/python"
 . "${ROOT}/.venv/bin/activate" || fail "could not activate the virtual environment"
 
 # ---- dependencies -----------------------------------------------------------
-info "Installing dependencies from requirements.txt"
-"${VPY}" -m pip install --disable-pip-version-check -q -r "${ROOT}/requirements.txt" \
-  || fail "pip install failed"
+if [ -d "${ROOT}/wheelhouse" ]; then
+  info "Installing offline dependencies from wheelhouse/"
+  "${VPY}" -m pip install --disable-pip-version-check --no-index --find-links="${ROOT}/wheelhouse" -q -r "${ROOT}/requirements.txt" \
+    || fail "offline pip install failed"
+else
+  info "Installing dependencies from requirements.txt"
+  "${VPY}" -m pip install --disable-pip-version-check -q -r "${ROOT}/requirements.txt" \
+    || fail "pip install failed"
+fi
 
 # ---- generate JWT_SECRET ----------------------------------------------------
 info "Generating a secure 64-character JWT_SECRET"

@@ -52,8 +52,13 @@ call "%ROOT%\.venv\Scripts\activate.bat"
 if errorlevel 1 goto :fail
 
 rem ---- dependencies ----------------------------------------------------------
-echo [AirSCA setup] Installing dependencies from requirements.txt
-"%VPY%" -m pip install --disable-pip-version-check -q -r "%ROOT%\requirements.txt"
+if exist "%ROOT%\wheelhouse" (
+  echo [AirSCA setup] Installing offline dependencies from wheelhouse\
+  "%VPY%" -m pip install --disable-pip-version-check --no-index --find-links="%ROOT%\wheelhouse" -q -r "%ROOT%\requirements.txt"
+) else (
+  echo [AirSCA setup] Installing dependencies from requirements.txt
+  "%VPY%" -m pip install --disable-pip-version-check -q -r "%ROOT%\requirements.txt"
+)
 if errorlevel 1 goto :fail
 
 rem ---- generate JWT_SECRET ---------------------------------------------------

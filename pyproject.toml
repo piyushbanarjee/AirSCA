@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "airsca"
+version = "1.0.0"
+description = "Air-gapped Software Composition Analysis and Vulnerability Blast-Radius Visualizer"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.14"
+authors = [{ name = "Piyush Banarjee" }]
+dependencies = [
+    "fastapi==0.143.0",
+    "uvicorn[standard]==0.54.0",
+    "pydantic==2.14.1",
+    "pydantic-settings==2.15.0",
+    "sqlalchemy==2.0.54",
+    "psycopg[binary]==3.3.6",
+    "packaging==26.3",
+    "cvss==3.6",
+    "httpx==0.28.1",
+    "bcrypt==5.0.0",
+    "pyjwt==2.15.1",
+    "python-multipart==0.0.32",
+    "ijson==3.6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "mypy==2.4.1",
+    "playwright==1.64.1",
+]
+
+[project.scripts]
+airsca-scan = "scripts.airsca_scan:main"
+
+[tool.setuptools.packages.find]
+include = ["api*", "core*", "db*", "services*", "scripts*"]

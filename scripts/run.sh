@@ -39,9 +39,15 @@ VPY="${ROOT}/.venv/bin/python"
 . "${ROOT}/.venv/bin/activate" || fail "could not activate the virtual environment"
 
 # ---- dependencies -----------------------------------------------------------
-printf '[AirSCA] installing dependencies from %s/requirements.txt\n' "${ROOT}"
-"${VPY}" -m pip install --disable-pip-version-check -r "${ROOT}/requirements.txt" \
-  || fail "pip install failed"
+if [ -d "${ROOT}/wheelhouse" ]; then
+  printf '[AirSCA] installing offline dependencies from %s/wheelhouse\n' "${ROOT}"
+  "${VPY}" -m pip install --disable-pip-version-check --no-index --find-links="${ROOT}/wheelhouse" -r "${ROOT}/requirements.txt" \
+    || fail "offline pip install failed"
+else
+  printf '[AirSCA] installing dependencies from %s/requirements.txt\n' "${ROOT}"
+  "${VPY}" -m pip install --disable-pip-version-check -r "${ROOT}/requirements.txt" \
+    || fail "pip install failed"
+fi
 
 # ---- environment file -------------------------------------------------------
 if [ -f "${ROOT}/.env" ]; then
